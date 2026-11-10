@@ -2128,6 +2128,7 @@ The **Website Details Studio (`/dashboard/cms/website-details`)** provides a cen
    - Dynamic array of verified social channels (X / Twitter, LinkedIn, Instagram, Facebook, YouTube, GitHub, Discord).
 5. **Global SEO Defaults**:
    - Title template (`%s | Acme Industrial Motors`), default meta description, default OpenGraph social sharing image, and global meta keywords.
+   - **Search-engine scope**: the `keywords` field is retained for CMS or other integrations; do not present an HTML meta-keywords tag as a Google Search ranking or indexing factor. Load [`modules/SEARCH_AND_SEO_SYSTEM.md`](./SEARCH_AND_SEO_SYSTEM.md) for public SEO boundaries and implementation guidance.
 
 ### 23.2 Automatic Cascading Engine (Topbar, Sidebar, Footer)
 By default, the `autoCascadeToShells` policy is active (`true`):

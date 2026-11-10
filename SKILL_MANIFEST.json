@@ -100,6 +100,7 @@
           "modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md"
         ],
         "performance": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
           "modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md"
         ],
         "low-bandwidth": [
@@ -118,6 +119,93 @@
         ],
         "cms": [
           "modules/CMS_ENGINE.md"
+        ],
+        "engineering-excellence": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md"
+        ],
+        "security": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "rules/CORE_DIRECTIVE.md",
+          "rules/RBAC_SECURITY_RULES.md"
+        ],
+        "ux": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "design-system/FRONTEND_DESIGN_RULES.md",
+          "design-system/03_UI_COMPONENTS_LIBRARY.md"
+        ],
+        "design": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "design-system/FRONTEND_DESIGN_RULES.md",
+          "design-system/DESIGN_ARCHITECTURE.md"
+        ],
+        "system-design": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md",
+          "modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md"
+        ],
+        "architecture": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "rules/BACKEND_CONNECTION_RULES.md",
+          "rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md"
+        ],
+        "clean-code": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md",
+          "rules/TESTING_AND_VERIFICATION.md"
+        ],
+        "code-quality": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "rules/TESTING_AND_VERIFICATION.md",
+          "engines/INDEPENDENT_REVIEWER.md"
+        ],
+        "optimization": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md",
+          "modules/SEARCH_AND_SEO_SYSTEM.md"
+        ],
+        "planning": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "PLAN_BUILDER.md",
+          "rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md"
+        ],
+        "project-review": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "modules/EXISTING_PROJECT_RETROFIT_ENGINE.md",
+          "engines/INDEPENDENT_REVIEWER.md"
+        ],
+        "project-audit": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "modules/EXISTING_PROJECT_RETROFIT_ENGINE.md",
+          "engines/INDEPENDENT_REVIEWER.md"
+        ],
+        "code-review": [
+          "modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md",
+          "engines/INDEPENDENT_REVIEWER.md",
+          "rules/TESTING_AND_VERIFICATION.md"
+        ],
+        "search": [
+          "modules/SEARCH_AND_SEO_SYSTEM.md",
+          "design-system/03_UI_COMPONENTS_LIBRARY.md"
+        ],
+        "autocomplete": [
+          "modules/SEARCH_AND_SEO_SYSTEM.md",
+          "design-system/03_UI_COMPONENTS_LIBRARY.md"
+        ],
+        "seo": [
+          "modules/SEARCH_AND_SEO_SYSTEM.md",
+          "modules/CMS_ENGINE.md"
+        ],
+        "technical-seo": [
+          "modules/SEARCH_AND_SEO_SYSTEM.md",
+          "modules/CMS_ENGINE.md"
+        ],
+        "boolean-search": [
+          "modules/SEARCH_AND_SEO_SYSTEM.md",
+          "modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md"
+        ],
+        "advanced-search": [
+          "modules/SEARCH_AND_SEO_SYSTEM.md",
+          "modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md"
         ],
         "settings": [
           "modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md"

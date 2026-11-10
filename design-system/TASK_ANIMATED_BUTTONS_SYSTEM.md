@@ -1,30 +1,31 @@
 # Master Architecture: Task-Specific Animated Buttons System
 
+> **APPLICABILITY**: This is an optional animation catalogue, not a requirement for every action button. Use the existing control pattern, a text/progress indicator, a spinner, or no animation when it communicates status best. Preset names, durations, sounds, success copy, and visual effects are illustrative and must be adapted to the real product state.
+>
+> Show an accessible and truthful success or error as soon as the result is known. Animation may continue only when it does not delay meaningful feedback, obscure the result, or block a reasonable next action. Preserve entered data on failure, honor reduced motion, and ensure important state is available without motion.
+>
 > **EXPANDED MASTER SPECIFICATION**:  
 > For the comprehensive enterprise catalog containing **100 Unique Hover Presets**, **100 Unique Task Presets**, the **9-State Finite State Machine**, and the central component architecture, see:  
 > 🔗 **[`design-system/PREMIUM_BUTTON_ANIMATION_SYSTEM.md`](../design-system/PREMIUM_BUTTON_ANIMATION_SYSTEM.md)**.
 >
-> **CORE MANDATE**: Generic, boring circle loading spinners (e.g. `animate-spin` circular borders) on action buttons are **STRICTLY PROHIBITED** across all applications—whether on Public Marketing Pages, CMS Studio, Dashboard Tables, Modals, or Drawers.
+> **OPTIONAL PATTERN**: A task-specific animation can add context when it helps users understand progress. Do not prohibit a simple spinner or other established feedback pattern when it fits better.
 >
-> Every interactive action button that triggers an asynchronous API call or complex client task MUST display a **Task-Specific Micro-Animation** directly representing the nature of that task.
+> Do not add motion to every asynchronous action. Select feedback that fits the task, duration, and user's device and accessibility needs.
 >
-> 👑 **THE SYNCHRONIZATION LAW**:
-> 1. If the API response takes longer than the animation cycle, the animation **seamlessly loops** without stuttering.
-> 2. If the API responds faster than the animation cycle (e.g. 150ms response on a 1000ms animation), the animation **MUST complete its full ongoing cycle gracefully** before transitioning.
-> 3. Toast notifications **MUST ONLY trigger AFTER the animation and completion morph finish completely**—never mid-flight!
+> **Feedback and motion**:
+> 1. If work takes time, keep the pending state truthful and non-blocking; animation may loop if that helps.
+> 2. If the operation resolves during motion, announce and show its real result promptly. A decorative cycle may finish in the background only if it does not delay feedback or interaction.
+> 3. Toasts or inline status must reflect the API result promptly; never report success based on animation completion alone.
 
 ---
 
-## 🚫 1. The Zero-Boring-Spinner Law ("No Generic Circular Loaders")
+## ✨ 1. Optional Task-Specific Motion Patterns
 
-### 1.1 The UX Psychological Problem with Generic Spinners
-Generic circle spinners provide zero task context:
-- They make every action feel like a dull system lag rather than purposeful computation.
-- They fail to reinforce user agency or give visual feedback on what the system is physically executing (e.g., printing an invoice, sealing an envelope, compressing a file, routing a webhook).
-- When buttons simply show a spinning ring, users perceive the application as an off-the-shelf template.
+### 1.1 Match feedback to the action
+A task-specific animation may make progress easier to understand when it fits the user's task and the product's visual language. A spinner, progress indicator, text status, or no motion may be clearer for other actions.
 
-### 1.2 The Task-Specific Animation Standard
-Every button click must deliver a bespoke, delightfully animated micro-story:
+### 1.2 Illustrative animation ideas
+Select, adapt, or skip these patterns:
 - **Download PDF**: The document icon folds, passes under a laser scanline, and drops into a physical tray.
 - **Send Email**: The envelope flaps open, folds into a sleek paper jet, and accelerates forward with a supersonic vapor trail.
 - **Delete Record**: The trash bin lid flips open, the target record crumples into a ball, drops into the bin, and the lid snaps closed with a gentle shudder.
@@ -33,63 +34,38 @@ Every button click must deliver a bespoke, delightfully animated micro-story:
 
 ---
 
-## ⏱️ 2. The Animation Synchronization & Timing Contract
+## ⏱️ 2. Optional Progress Motion and Result Timing
 
-### 2.1 The Two-Phase Lifecycle & Minimum Cycle Math
+### 2.1 Separate the Operation Result from Decorative Motion
 
-Every animated button interaction operates on a strict mathematical timing contract governed by:
-- $T_{cycle}$: The fundamental natural duration of one full animation loop (typically 800ms – 1200ms).
-- $T_{api}$: The actual network latency and server response time.
-- $T_{morph}$: The terminal success or error morph transition (typically 350ms – 500ms).
+Choose any loop or transition duration for visual quality and the target device. Treat these values as animation settings only; they must not define when an operation succeeds, fails, or becomes actionable.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Idle: User views button
     Idle --> Animating: User clicks button (t = 0)
     
-    state Animating {
-        [*] --> CycleExecution: Start task vector motion
-        CycleExecution --> CheckAPIDone: Cycle completes (T_cycle)
-        CheckAPIDone --> CycleExecution: API still pending (Loop next cycle)
-        CheckAPIDone --> GracefulExit: API already resolved
-    }
-    
-    Animating --> MorphSuccess: API OK & current cycle completed
-    Animating --> MorphError: API Failed & current cycle completed
-    
-    MorphSuccess --> FireSuccessToast: Morph transition finishes (T_morph)
-    MorphError --> FireErrorToast: Morph transition finishes (T_morph)
-    
-    FireSuccessToast --> Settled: Settle to idle or locked state
-    FireErrorToast --> Idle: Return to retryable idle state
+    Animating --> Success: API confirms success; show result promptly
+    Animating --> Error: API reports failure; show result promptly
+    Success --> Idle: Optional visual transition settles independently
+    Error --> Idle: Keep recovery available
 ```
 
 ### 2.2 Case A: Slow API Response ($T_{api} > T_{cycle}$)
-- The task-specific micro-animation loops smoothly with zero visual stutter at cycle seams.
-- Loop count $N = \lceil T_{api} / T_{cycle} \rceil$.
-- When the API resolves during cycle $N$, the animation continues running until the exact completion of cycle $N$.
+- A suitable pending animation may loop while the operation remains active. Keep an accessible textual or announced pending state as needed.
+- When the API resolves, show the real outcome promptly; do not wait for the current cycle to finish.
 
 ### 2.3 Case B: Fast API Response ($T_{api} < T_{cycle}$)
-- If the API call completes in 180ms, but $T_{cycle} = 1000\text{ms}$, the system calculates the remaining time:
-  $$\Delta t_{\text{remainder}} = T_{cycle} - (T_{api} \pmod{T_{cycle}})$$
-- The system **waits $\Delta t_{\text{remainder}}$** before triggering the success morph.
-- **The animation is never abruptly cut off, snapped, or aborted.**
+- If an API call completes while motion is running, the state changes promptly to the confirmed success or error. Transition or stop motion gracefully when useful; never delay the outcome solely to finish an animation.
 
-### 2.4 The Post-Animation Toast Trigger Guarantee
-> ⚠️ **STRICT ARCHITECTURAL RULE**:
-> Toast notifications (`toast.success()`, `toast.error()`, etc.) **MUST NEVER** be invoked inside the API promise callback immediately upon HTTP resolution.
->
-> Doing so causes the toast to pop into view while the button is still in mid-animation, breaking the visual narrative and confusing the user.
->
-> The toast trigger callback must be executed **strictly after**:
-> 1. The full animation cycle has completed.
-> 2. The terminal success/error morph animation ($T_{morph}$) has completed.
+### 2.4 Outcome Notification
+Send an inline status or toast as soon as the API outcome is known, and keep it available to assistive technology. Do not derive success or error from an animation. A visual transition may accompany the outcome but must not delay, hide, or contradict it.
 
 ---
 
 ## 🛠️ 3. Reusable React Core Implementation
 
-### 3.1 The Universal Synchronization Hook (`useTaskAnimationSync.ts`)
+### 3.1 A Non-Blocking Task Status Hook (illustrative)
 
 ```typescript
 // src/hooks/useTaskAnimationSync.ts
@@ -98,86 +74,51 @@ import { useState, useRef, useCallback } from 'react';
 export type TaskStatus = 'idle' | 'animating' | 'success' | 'error';
 
 interface TaskAnimationOptions<TData> {
-  cycleDuration?: number;    // Duration of one complete animation loop in ms (default: 1000ms)
-  morphDuration?: number;    // Duration of completion morph in ms (default: 400ms)
   onSuccess?: (data: TData) => void;
   onError?: (error: unknown) => void;
-  onSuccessToast?: (data: TData) => void; // Guaranteed to fire AFTER animation finishes
+  onSuccessToast?: (data: TData) => void; // Called promptly after operation confirmation
   onErrorToast?: (error: unknown) => void;
 }
 
-export function useTaskAnimationSync<TData = any>(options: TaskAnimationOptions<TData> = {}) {
-  const {
-    cycleDuration = 1000,
-    morphDuration = 400,
-    onSuccess,
-    onError,
-    onSuccessToast,
-    onErrorToast,
-  } = options;
+export function useTaskAnimationSync<TData = unknown>(options: TaskAnimationOptions<TData> = {}) {
+  const { onSuccess, onError, onSuccessToast, onErrorToast } = options;
 
   const [status, setStatus] = useState<TaskStatus>('idle');
-  const startTimeRef = useRef<number>(0);
   const isExecutingRef = useRef<boolean>(false);
 
   const execute = useCallback(
-    async (taskPromise: Promise<TData>): Promise<TData | undefined> => {
+    async (task: () => Promise<TData>): Promise<TData | undefined> => {
       if (isExecutingRef.current) return;
 
       isExecutingRef.current = true;
       setStatus('animating');
-      startTimeRef.current = performance.now();
-
-      let taskResult: TData | undefined = undefined;
-      let taskError: unknown = null;
-      let isSuccess = false;
-
+      let outcome: { ok: true; data: TData } | { ok: false; error: unknown };
       try {
-        taskResult = await taskPromise;
-        isSuccess = true;
-      } catch (err) {
-        taskError = err;
-        isSuccess = false;
+        outcome = { ok: true, data: await task() };
+      } catch (error) {
+        outcome = { ok: false, error };
       }
 
-      // Compute elapsed execution time
-      const elapsed = performance.now() - startTimeRef.current;
-      
-      // Calculate remaining duration required to complete the current cycle gracefully
-      const remainderInCycle = cycleDuration - (elapsed % cycleDuration);
-      const waitTime = remainderInCycle === cycleDuration ? 0 : remainderInCycle;
-
-      // Allow the active animation cycle to complete 100%
-      if (waitTime > 0) {
-        await new Promise((resolve) => setTimeout(resolve, waitTime));
+      setStatus(outcome.ok ? 'success' : 'error');
+      try {
+        if (outcome.ok) {
+          onSuccess?.(outcome.data);
+          onSuccessToast?.(outcome.data);
+          return outcome.data;
+        }
+        onError?.(outcome.error);
+        onErrorToast?.(outcome.error);
+        return undefined;
+      } finally {
+        // The lock tracks only the actual operation, never animation duration.
+        isExecutingRef.current = false;
       }
-
-      // Transition to terminal morph state
-      setStatus(isSuccess ? 'success' : 'error');
-
-      // Wait for the terminal morph transition to complete
-      await new Promise((resolve) => setTimeout(resolve, morphDuration));
-
-      // Trigger user-defined callbacks and STRICTLY DEFERRED toasts
-      if (isSuccess) {
-        onSuccess?.(taskResult as TData);
-        onSuccessToast?.(taskResult as TData);
-      } else {
-        onError?.(taskError);
-        onErrorToast?.(taskError);
-      }
-
-      // Reset execution lock
-      isExecutingRef.current = false;
-      
-      return taskResult;
     },
-    [cycleDuration, morphDuration, onSuccess, onError, onSuccessToast, onErrorToast]
+    [onSuccess, onError, onSuccessToast, onErrorToast]
   );
 
   const reset = useCallback(() => {
-    setStatus('idle');
-    isExecutingRef.current = false;
+    if (!isExecutingRef.current) setStatus('idle');
   }, []);
 
   return {
@@ -211,10 +152,10 @@ export interface TaskAnimatedButtonProps {
   idleIcon: ReactNode;
   animatingVector: ReactNode; // Bespoke task-specific motion graphics
   successIcon?: ReactNode;
-  onClick: () => Promise<any>;
+  onClick: () => Promise<unknown>;
   cycleDuration?: number;
-  onSuccessToast?: (data: any) => void;
-  onErrorToast?: (error: any) => void;
+  onSuccessToast?: (data: unknown) => void;
+  onErrorToast?: (error: unknown) => void;
   variant?: 'primary' | 'secondary' | 'destructive' | 'glass' | 'emerald';
   className?: string;
   disabled?: boolean;
@@ -238,7 +179,6 @@ export const TaskAnimatedButton: React.FC<TaskAnimatedButtonProps> = ({
   disabled = false,
 }) => {
   const { status, isLoading, isSuccess, isError, execute } = useTaskAnimationSync({
-    cycleDuration,
     onSuccessToast,
     onErrorToast,
   });
@@ -246,7 +186,7 @@ export const TaskAnimatedButton: React.FC<TaskAnimatedButtonProps> = ({
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (disabled || isLoading) return;
-    await execute(onClick());
+    await execute(onClick);
   };
 
   // Variant styling
@@ -350,6 +290,8 @@ export const TaskAnimatedButton: React.FC<TaskAnimatedButtonProps> = ({
 ---
 
 ## 🌟 4. The 30 Master Task-Specific Animated Button Specifications
+
+The per-action names, timing, animation triggers, sounds, and example success copy below are creative references. Where a recipe says "fired after" a motion beat, that is optional visual sequencing only; never delay the true operation status or its accessible notification until the animation ends.
 
 Below are the 30 concrete, real-world task buttons designed across Public Marketing, Billing/Checkout, CMS Studio, Automations, Asset Management, and Dashboard Security.
 
@@ -1034,12 +976,12 @@ Unlike standard action buttons that resolve purely in-place, table row and card 
 
 ---
 
-## 🔒 7. Verification Checklist & Enforcement
+## 🔒 7. Optional Verification Prompts
 
-Before approving any UI button implementation, audit against these 6 non-negotiable checks:
-1. [ ] **No Generic Spinner**: Does the button use a task-specific vector motion instead of a spinning circle?
+Use applicable prompts when this pattern is in use; they are not a universal gate:
+1. [ ] **Status Fit**: Does the progress pattern suit the action and expected duration?
 2. [ ] **Natural Looping**: If the network request is intentionally delayed (throttled to 3G / 3000ms), does the animation loop fluidly without jump cuts?
-3. [ ] **Cycle Completion Integrity**: If the network request resolves instantaneously (e.g. 50ms mock), does the animation play to the full completion of its active cycle instead of instantly aborting?
-4. [ ] **Post-Animation Toast**: Is the toast notification strictly delayed until after the animation cycle and terminal morph transition finish?
-5. [ ] **Confirmation & Dustbin Sequence**: For table row/card deletions, does the flow strictly follow: Modal Confirm -> In-Modal Task Loop -> Success Toast -> Modal Close -> Dustbin slides in from right -> Fabric Fold -> State Cleanup?
-6. [ ] **Context-First Integration**: Is the button action bound directly to its respective model context method (e.g. `useProgram().deleteProgram`), leaving component state clean and unified?
+3. [ ] **Outcome Timing**: Does the user receive success or failure promptly when the operation resolves, even if motion is still settling?
+4. [ ] **Motion Independence**: Can users understand the state and continue appropriately when reduced motion is enabled or animation is skipped?
+5. [ ] **Destructive Action**: Is deletion authorized and confirmed when appropriate, and shown as complete only after the operation succeeds?
+6. [ ] **State Ownership**: Does the action follow the selected project's API and state ownership pattern?

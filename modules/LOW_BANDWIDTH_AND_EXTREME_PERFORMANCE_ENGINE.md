@@ -1,6 +1,6 @@
 # Module Specification: Extreme Low-Bandwidth & Slow Network Performance Optimization Engine
 
-> **PURPOSE**: Defines the definitive, production-grade architecture to make websites load and feel instantaneous on 2G, 3G, and unstable mobile connections. Enforces the 5 Pillars of Low-Bandwidth Speed: Adaptive Network-Aware Image Delivery, Server-Side Streaming with Projection Pruning, Offline-First Persistent SWR Caching, 80KB Initial JavaScript Budget, and Graceful Visual Auto-Degradation (disabling heavy 3D canvases, video loops, and unnecessary prefetching).
+> **PURPOSE**: Provides optional techniques for improving user experience on slow networks and constrained devices. Select them after identifying the users, workload, network profile, browser support, privacy needs, and operational cost. The code, byte counts, savings, latency, and quality figures in this document are illustrative examples, not guaranteed results or universal budgets. Measure the target deployment before adopting a budget or architecture.
 
 ---
 
@@ -16,10 +16,10 @@ In developing regions and mobile environments, users frequently experience:
 ┌────────────────────────────────────────────────────────────────────────┐
 │               THE 5 PILLARS OF EXTREME LOW-BANDWIDTH SPEED             │
 ├────────────────────────────────────────────────────────────────────────┤
-│ 1. Adaptive Network-Aware Images (WebP/AVIF + 20-char BlurHash LQIP)   │
-│ 2. Streaming SSR + Database Projection Pruning (Shell in < 50ms)       │
-│ 3. Offline-First Stale-While-Revalidate (SWR) Persistent Cache (0ms)   │
-│ 4. 80KB Initial JavaScript Budget & Self-Hosted Font Subsetting        │
+│ 1. Adaptive Images and Placeholders (choose formats and LQIP as useful)  │
+│ 2. Server Rendering/Streaming and Purposeful Data Selection             │
+│ 3. Offline/Cache Behavior when Product Semantics Allow It                │
+│ 4. Measured JavaScript, Font, Image, and Media Budgets                   │
 │ 5. Graceful Auto-Degradation & Manual "Data Saver" UI Toggle           │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -151,7 +151,7 @@ export function DataSaverPill() {
 ## 🖼️ 3. Pillar 2: Adaptive Image Pipeline & BlurHash Placeholders
 
 ### 3.1 Automatic Upload Transcoding & BlurHash Generation
-When an image is uploaded in the CMS or products, the server immediately converts it to modern WebP/AVIF (80% size savings) and generates a compact 20-character BlurHash string stored in MongoDB.
+When image uploads and a server-side media pipeline are in scope, the server can create appropriate responsive formats and placeholders. Conversion formats, quality, storage, and size savings depend on the source media and target devices; measure before and after for the actual library and content.
 
 ```typescript
 // lib/media/imageOptimizer.ts
@@ -273,8 +273,8 @@ export function AdaptiveImage({ asset, alt, width, height, className = "", prior
 
 ## ⚡ 4. Pillar 3: Streaming SSR & MongoDB Projection Pruning
 
-### 4.1 Strict Database Projection (90% Smaller JSON)
-Never fetch full database documents on listing endpoints. A product document might contain 15KB of audit logs, customer reviews, and specifications. Projection prunes it to 400 bytes!
+### 4.1 Select Only Data Needed by the Operation
+For listing endpoints, select fields needed by the response and its business rules. Avoid transferring large unrelated fields when they are not needed, but include data required for authorization, filtering, sorting, and correct behavior. The size reduction depends on the actual records and projection.
 
 ```typescript
 // lib/products/getProducts.ts
@@ -283,7 +283,7 @@ import { db } from "@/lib/db";
 export async function getLightweightProductList(tenantId: string, page = 1, limit = 20) {
   const skip = (page - 1) * limit;
 
-  // 🚀 STRICT PROJECTION: Only fetch what the screen physically renders
+  // Select fields needed for the response and its behavior.
   const products = await db.product.findMany({
     where: { tenantId, status: "PUBLISHED" },
     select: {
@@ -300,7 +300,7 @@ export async function getLightweightProductList(tenantId: string, page = 1, limi
           dimensions: true,
         },
       },
-      // ❌ EXCLUDED: descriptionHtml, reviews, vendorNotes, changelog, variants
+      // Large unrelated fields can be fetched separately when needed.
     },
     skip,
     take: limit,
@@ -311,7 +311,7 @@ export async function getLightweightProductList(tenantId: string, page = 1, limi
 ```
 
 ### 4.2 React Server Component (RSC) Streaming with `<Suspense>`
-The HTML shell, navigation bar, and skeleton cards reach the user's browser in `< 40ms` over 3G. The database results stream into the open HTTP connection when ready without blocking TTFB.
+With a suitable server-rendering setup, a Suspense boundary can let the server send shell and fallback content while slower data work continues. Actual response and rendering times depend on the application, network, cache state, and backend; measure them against the product's targets.
 
 ```tsx
 // app/products/page.tsx
@@ -324,7 +324,7 @@ export const dynamic = "force-dynamic";
 export default function ProductsPage() {
   return (
     <main className="max-w-7xl mx-auto px-4 py-8">
-      {/* 🚀 Shell renders in 35ms! */}
+      {/* The shell can render while the data section is pending. */}
       <div className="mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Our Catalog</h1>
         <p className="text-sm text-zinc-500">Fast, streamlined shopping</p>
@@ -341,9 +341,9 @@ export default function ProductsPage() {
 
 ---
 
-## 💾 5. Pillar 4: Offline-First Persistent SWR Cache (IndexedDB)
+## 💾 5. Pillar 4: Optional Persistent Cache (IndexedDB)
 
-Eliminates network round-trips completely on repeat page visits and back/forward navigation.
+For data whose freshness and privacy rules allow it, a persistent cache can reuse a valid local response and optionally revalidate it. It does not guarantee offline availability or eliminate all network requests; define expiration, invalidation, tenant/user isolation, and stale-data behavior before enabling it.
 
 ```typescript
 // lib/cache/offlineSwrStorage.ts
@@ -397,7 +397,9 @@ export const offlineSwrStorage = {
 
 ---
 
-## 📦 6. Pillar 5: 80KB Initial JS Budget & Self-Hosted Font Subsetting
+## 📦 6. Optional JavaScript and Font Budgets
+
+Use bundle analysis and field data to set a budget that fits the product, framework, feature set, and supported devices. The historical values and savings in this section are examples only. Do not remove user-needed functionality or locale/glyph coverage just to hit a generic byte limit.
 
 ### 6.1 Font Subsetting & `font-display: swap`
 Default Google Web Fonts contain 1,000+ glyphs (Cyrillic, Greek, Vietnamese) totaling 300KB+. We subset the font to basic Latin (English/Urdu numerals) dropping font size to **22KB**.
@@ -432,7 +434,9 @@ export const RevenueChartLazy = dynamic(
 
 ---
 
-## 🚀 7. Auto-Degradation Rules Matrix
+## 🚀 7. Optional Adaptive Delivery Examples
+
+The savings shown below are illustrative scenario values, not expected or guaranteed results. Confirm content quality, accessibility, data-saving behavior, and user choice against the real implementation.
 
 | Component / Feature | High-Speed 4G/WiFi Mode | Low-Bandwidth / 2G / Data Saver Mode | Bandwidth Savings |
 | :--- | :--- | :--- | :--- |
@@ -441,14 +445,14 @@ export const RevenueChartLazy = dynamic(
 | **Catalog Product Images** | 80% Quality AVIF (1200px) | 55% Quality WebP (600px) + instant BlurHash LQIP | **-75% (200KB ➔ 45KB)** |
 | **Next.js Link Prefetching** | Full prefetch on hover | Prefetching disabled (`prefetch={false}`) | **-80% wasted network requests** |
 | **Database Listing Queries** | Standard JSON | Strict projection pruning (removes heavy audit/reviews) | **-88% (400KB ➔ 48KB)** |
-| **Repeated Page Views** | Fresh network round-trip | Instant 0ms render from IndexedDB SWR cache | **-100% transfer on repeat** |
+| **Repeated Page Views** | Fresh network round-trip | Show a valid local cached response while refreshing when product semantics allow it | Measure transfer and staleness |
 
 ---
 
-## 🛡️ 8. Verification & Performance Budget Checklist
+## 🛡️ 8. Verification and Product-Specific Performance Budgets
 
-- [x] **Core Web Vitals Pass**: LCP $< 1.8\text{s}$, CLS $= 0.00$, FID / INP $< 80\text{ms}$ on simulated 3G throttled profiles.
-- [x] **Strict 80KB Initial JavaScript Gate**: First Load JS shared by all chunks strictly $\le 85\text{KB}$.
-- [x] **Zero White-Screen Layout Shifts**: BlurHash placeholders hold exact aspect ratio before image bytes arrive.
-- [x] **Automatic 2G/Save-Data Downgrade**: Videos and 3D canvases smoothly degrade without user intervention.
-- [x] **Edge Wire Compression**: Brotli (`br`) and Gzip enabled on all Next.js API routes and asset servers.
+- [ ] **Choose relevant user-experience metrics**: For web pages, use current field/lab measurement guidance for LCP, INP, and CLS; segment data appropriately and set product acceptance goals. These are not local API response-time targets.
+- [ ] **Choose a bundle/media budget from the actual feature set and supported devices**; document how the budget is measured and reviewed.
+- [ ] **Verify stable layout and loading states** for the media used by this product; placeholders and skeletons are optional implementation choices.
+- [ ] **Use data-saving or degraded modes only when useful and predictable**, with clear user controls where appropriate.
+- [ ] **Enable transport compression through the selected platform where supported** and confirm it does not break caching, streaming, or content negotiation.

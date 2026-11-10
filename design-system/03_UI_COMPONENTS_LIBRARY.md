@@ -263,7 +263,10 @@ export function FloatingInput({ label, id, value, onChange, error, ...props }) {
 ---
 
 ### INP-6: Search Autocomplete with Debounced Suggestions
-- **Visual Description**: Search input that displays an animated loading spinner, recent search history chips, and highlighted matching keywords in real-time.
+- **Visual Description**: Search input that can show recent-search chips, matching-term highlights, and a subtle pending indicator when it fits the product's visual language. Motion is optional and must respect reduced-motion preferences.
+- **Behavior**: Return at most five suggestions in the order the user expects (for example, newest-first for a latest-activity search or relevance-first for a catalog). Debounce requests when needed and cancel or ignore stale responses so earlier keystrokes cannot overwrite newer results.
+- **Accessibility**: Keep input focus stable; support arrow-key movement, Enter to select, Escape to dismiss, visible focus styling, and clear loading, no-results, and error states. Announce suggestions and their count using the framework's accessible combobox/listbox pattern.
+- **Security**: Suggestions must be scoped to records the current user may access before they are returned. Never rely on a client-side filter to hide unauthorized results.
 
 ---
 

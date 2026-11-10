@@ -20,62 +20,37 @@ Use these statuses:
 
 A test file's existence is not test execution. A JavaScript project without TypeScript is not a TypeScript pass. Static pattern checks cannot certify runtime, security, visual quality or animation behavior. Do not use a universal score as a completion gate.
 
-## 🏛️ 1. Executive Mandate & Universal Verification Lifecycle
+## 🏛️ 1. Risk-Matched Verification Lifecycle
 
 ### 1.1 Scope of Obligation
-Select verification tiers according to the risk and behavior changed. A database mutation, authorization change, UI animation and documentation typo require different evidence. Do not run irrelevant tiers merely to satisfy a universal checklist; record NOT APPLICABLE with a reason.
+Select verification tiers according to the risk and behavior changed. A database mutation, authorization change, UI animation and documentation typo require different evidence. The tiers below are a menu; a task does not pass through every tier. Do not run irrelevant checks; record NOT APPLICABLE with a reason.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        UNIVERSAL FILE OPERATION EVENT DETECTED                         │
-│                    (Page / API Route / Utility / Model / Context / Component)          │
+│                       TASK AND ACCEPTANCE CRITERIA IDENTIFIED                          │
+│                       (Change, project, and allowed checks)                            │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ 1. LINE-BY-LINE ALGORITHMIC AUDIT & DEAD CODE PURGE                                    │
-│    - Deterministic purpose for each line; zero arbitrary/dumped code                   │
-│    - Check existing utilities & packages; eliminate duplicate functions/variables      │
-│    - Audit downstream dependents; ensure zero side-effect breakage                      │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 2. TIER 1: STATIC COMPILATION, TYPE SAFETY & STRICT BUILD GATE                         │
-│    - `the project's configured typecheck and build commands` (Exit Code: 0, Zero TS Errors)               │
-│    - Backend linting & type checks (`ruff check .`, `pyright`, `mypy`)                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 3. TIER 2: ADVERSARIAL "BRAINLESS USER" DESTRUCTION TESTING (CHAOS MONKEY)             │
-│    - Fuzzing with wrong types: `null`, `undefined`, NaN, extreme lengths, SQLi/XSS    │
-│    - Erratic behavior: frantic multi-clicks, aborted requests, out-of-order flows       │
-│    - Assertions: Zero white-screens, clean user-facing error toasts, strict security   │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 4. TIER 3: API CONTRACTS, DATABASE MUTATION FIDELITY & REACTIVE UI HANDSHAKE           │
-│    - Envelope validation: `{ success: boolean, data, error }`                          │
-│    - DB Mutation Check: Confirms ONLY targeted document/field mutated; zero dirty state│
-│    - Reactive DOM: Instant UI update on mutation without `window.location.reload()`   │
-│    - Performance & Redundancy: Eliminate duplicate calls, premature calls & lag        │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 5. TIER 4: SINGLE SOURCE OF TRUTH & CONTEXT LAW                                        │
-│    - Zero direct component API calls when a Domain Context exists                      │
-│    - Audit context methods; eliminate zombie/neglected state variables                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 6. TIER 5: UI COPYWRITING ABSTRACTION & HUMAN PREDICTABILITY STANDARDS                 │
-│    - Zero leaked backend jargon (no database pipelines or Axios terms on UI)           │
-│    - Human Mental Model Test: Predictable, intuitive control discovery                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 7. TIER 6: VISUAL, RESPONSIVE, THEME & SCROLL ANIMATION FIDELITY                       │
-│    - Theme tokens check (Light, Dark, Tenant/CMS DB themes; zero rogue hex codes)      │
-│    - Font family fidelity; 60 FPS scroll animations; DAM image parallax; mobile checks │
+│ 1. SELECT CHECKS THAT MATCH THE CHANGE                                                │
+│    - Examples: type/build for a typed code change; auth checks for a protected route  │
+│    - UI/accessibility review for a UI change; data integrity for a relevant mutation   │
+│    - Mark unrelated or unavailable checks NOT APPLICABLE / NOT CONFIGURED / NOT RUN   │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        EVIDENCE RECORDED IN `SPRINTS.md`                               │
-│                      Only NOW may task be marked as complete [x]                       │
+│ 2. RECORD THE RESULT AND EVIDENCE IN THE PROJECT'S ESTABLISHED LOCATION                │
+│ 3. COMPLETE WHEN APPLICABLE ACCEPTANCE CRITERIA ARE MET; DISCLOSE CHECKS NOT RUN        │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🚦 2. The 7-Tier Verification Framework
+## 🚦 2. Optional 7-Tier Verification Catalogue
+
+The following tiers group common verification techniques. Apply only the relevant parts of a tier to the current task; their numbering is for navigation, not an execution order or universal completion gate.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -85,7 +60,7 @@ Select verification tiers according to the risk and behavior changed. A database
 ├────────────────────────────────────────────────────────────────────────────┤
 │  Tier 5: Line-by-Line Algorithmic Audit & Dead Code/File Purge             │
 ├────────────────────────────────────────────────────────────────────────────┤
-│  Tier 4: Single Source of Truth & Context Law Verification                 │
+│  Tier 4: State Ownership & Data Consistency                                │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  Tier 3: API Contracts, Database Mutation Fidelity & Reactive UI Sync     │
 ├────────────────────────────────────────────────────────────────────────────┤
@@ -102,6 +77,7 @@ Select verification tiers according to the risk and behavior changed. A database
 When a project has a configured static compiler/build, run relevant static checks before final browser acceptance and pull-request review. If a command is absent, report NOT CONFIGURED; do not invent a passing result.
 
 #### Mandatory Checks:
+Use only checks relevant to the detected language and project profile; TypeScript-specific items apply only where TypeScript is used.
 1. **Frontend TypeScript Compilation**:
    ```bash
    npx tsc --noEmit
@@ -125,12 +101,14 @@ When a project has a configured static compiler/build, run relevant static check
 
 ### 💥 2.2 Tier 2: Adversarial "Brainless User" Destruction Testing (Chaos Monkey Protocol)
 
+Select adversarial cases that match the changed inputs, exposed interfaces, data types, and risk. These examples are not a requirement to fuzz every API or utility in every project; omit irrelevant cases and record why.
+
 > **THE BRAINLESS USER PHILOSOPHY**:  
 > In production, users will not follow your expected happy path. They will double-click frantically, press back mid-upload, input emojis where numbers are expected, leave required fields blank, paste 20,000 words into a name field, and tamper with hidden payload parameters.  
 > **Your job as a verification engineer is to aggressively try to BREAK, CORRUPT, and CRASH your own functions and APIs before a user ever touches them.**
 
 #### 2.2.1 Destructive Payload & Type Fuzzing Matrix
-Every API endpoint and utility function must be subjected to the following adversarial payloads:
+For in-scope endpoints and utilities, consider the payload classes their contracts can receive:
 
 | Payload Category | Injection / Fuzz Value | Expected System Reaction | Forbidden Failure Mode |
 | :--- | :--- | :--- | :--- |
@@ -143,20 +121,20 @@ Every API endpoint and utility function must be subjected to the following adver
 | **Malformed JSON** | Truncated JSON `{"name": "test"`, missing brackets, raw text | Returns `400 Bad Request` with structured error envelope | Server crash or silent hanging request |
 
 #### 2.2.2 State & UI Destruction Attacks
-Simulate the impatient, frantic user in browser testing:
+For user interfaces and workflows included in the change, simulate relevant impatient or interrupted user behavior:
 1. **The Rapid Multi-Click Attack**:
    - Rapidly click a submit button 5 to 10 times within 500ms.
-   - **Verification Requirement**: The button must immediately enter its disabled/loading state on the first click. Debounce or mutex locks must prevent duplicate API calls and duplicate database entries.
+   - **Verification Requirement**: Prevent duplicate durable actions when operation semantics require it, using server-side idempotency or locking as appropriate. A disabled button alone is not a correctness or security control.
 2. **The Aborted Request / Navigation Attack**:
    - Initiate a large file upload or long API call, and immediately navigate to another page or press browser Back.
-   - **Verification Requirement**: `AbortController` cleanly cancels the fetch. Component unmount does not trigger *"Can't perform a React state update on an unmounted component"* console warnings.
+   - **Verification Requirement**: Where cancellation is supported, client code handles aborts without stale updates; do not assume a client abort rolls back server work. Apply framework-specific unmount checks only when they fit the selected framework/version.
 3. **Out-of-Order Execution Attack**:
    - Open two tabs on the same record; edit in Tab A and delete in Tab B; then try to save in Tab A.
-   - **Verification Requirement**: System gracefully detects stale version or returns `404 Not Found` with a clear toast: *"This record has been modified or deleted elsewhere"*.
+    - **Verification Requirement**: System detects stale state and follows its API contract (for example, `404 Not Found` for a deleted record or `409`/`412` for a version conflict), with clear, accessible feedback when a user needs to act.
 4. **Mandatory Outcome Assertions**:
-   - 🛡️ **Zero White-Screens**: The application MUST NEVER show a blank white screen or an unhandled React error boundary crash.
-   - 🔔 **Polite Error Toasts**: Any failure must trigger an animated, human-readable error toast (via `ToastContext` / `sonner`) explaining the issue cleanly without technical jargon.
-   - 🔒 **Rock-Solid Security Boundaries**: Unauthorized requests or role violations MUST return `403 Forbidden` with a standardized security envelope, completely preventing unauthorized data leakage.
+   - 🛡️ **Recoverable Fatal Errors**: Handle fatal errors through the selected framework and avoid leaving users on an unrecoverable blank state; React error boundaries apply where React is used.
+    - 🔔 **Useful Failure Feedback**: For user-facing failures, provide a truthful and accessible message in a pattern that fits the action; a toast or animation is optional.
+    - 🔒 **Security Boundaries**: For protected operations, return the appropriate unauthenticated or unauthorized response (commonly `401` or `403`) and avoid leaking protected data. Use the project's selected response envelope where one exists.
 
 ---
 
@@ -164,8 +142,8 @@ Simulate the impatient, frantic user in browser testing:
 
 When an API responds or state changes, data integrity across the backend and frontend must be mathematically sound.
 
-#### 2.3.1 Standard API Envelope Contract
-All API endpoints must respond with the standardized envelope defined in [`rules/BACKEND_CONNECTION_RULES.md`](./BACKEND_CONNECTION_RULES.md):
+#### 2.3.1 API Response Contract
+When the project adopts the envelope defined in [`rules/BACKEND_CONNECTION_RULES.md`](./BACKEND_CONNECTION_RULES.md), check relevant endpoints against it. Otherwise verify the response shape and status codes in the project's existing API contract:
 ```typescript
 // Success Response
 {
@@ -193,9 +171,9 @@ When testing an API endpoint that mutates data (`POST`, `PUT`, `PATCH`, `DELETE`
    - Verify that the API mutates **ONLY** the designated record and the designated fields.
    - **Check**: Does updating a user's phone number accidentally wipe their permissions array or reset their `createdAt` timestamp?
    - **Check**: Does deleting an order inadvertently delete or detach related customer documents without explicit cascading rules?
-2. **Multi-Tenant Isolation Verification**:
-   - Inspect the database query filter: Every read and write MUST include `companyId` (or `tenantId`).
-   - Confirm that an update query cannot mutate a record belonging to another company under any circumstance:
+2. **Tenant Isolation Verification (multi-tenant products only)**:
+   - For tenant-scoped operations, inspect that reads and writes include the authenticated tenant/resource scope. Identify and review any intentionally global operation separately.
+   - Confirm that a scoped update cannot mutate a record belonging to another tenant:
      ```typescript
      // ✅ SECURE: Strict tenant isolation in mutation
      await Program.findOneAndUpdate(
@@ -205,54 +183,57 @@ When testing an API endpoint that mutates data (`POST`, `PUT`, `PATCH`, `DELETE`
      );
      ```
 
-#### 2.3.3 Reactive UI Update Handshake (No Reload Rule)
-> 🚫 **STRICTLY FORBIDDEN**: Using `window.location.reload()` or forcing a hard page refresh to reflect updated data.
+#### 2.3.3 Reactive UI and Data Refresh
+Prefer the project's established state owner, cache invalidation, server rendering, or navigation mechanism when one can reflect a confirmed update safely. A full reload is not universally forbidden when it is the correct behavior for the architecture.
 
 1. **Live State Synchronization**:
-   - When an API call succeeds (e.g. creating, editing, or deleting a record), the existing React Context state array must be updated **in-place** immediately.
-   - The UI table, cards, or metrics must reflect the updated data reactively in real time.
+   - On successful writes, refresh or reconcile data through the project's established state owner, cache invalidation, server-rendering, or navigation pattern.
+   - The UI should reflect the confirmed result without stale state or an unnecessary full-page reload when the chosen architecture supports a narrower update.
 2. **Animation Synchronization**:
-   - If an animated button was triggered, the loading animation must play cleanly until the API returns; if the API finishes faster than the animation cycle, the animation must complete smoothly before displaying the success state and triggering the toast.
+   - If a loading animation is used, keep it truthful while the operation is pending, but display success or failure promptly when the result is known. Motion must not delay the status or leave the action ambiguous.
 
 #### 2.3.4 Redundant Call & Performance Audit
-1. **Eliminate Duplicate API Calls**:
+1. **Review Unexpected Duplicate Calls**:
    - Open Browser DevTools Network tab.
-   - On page load, verify that each endpoint is called **exactly once**.
-   - If an endpoint is called 2, 3, or more times, investigate and eliminate root causes:
+   - Compare calls against the expected component lifecycle, user actions, caching, retries, and framework development behavior; there is no universal one-request-per-endpoint rule.
+   - If calls appear redundant or costly, investigate possible root causes:
      - Missing or unstable dependency arrays in `useEffect`.
-     - Multiple child components making duplicate fetches instead of consuming a parent Context.
-     - React StrictMode double-mounting in dev (ensure cleanup logic or cache deduplication via SWR/TanStack Query).
+      - Multiple children issuing redundant calls instead of using the project's chosen shared data/cache layer.
+      - React StrictMode or other framework development lifecycle behavior where applicable; distinguish expected development calls from production behavior.
 2. **Prevent Premature Calls**:
    - Verify that endpoints requiring user action (e.g. search, filter, export) are NOT called on initial page mount before the user interacts.
-3. **Latency Benchmark**:
-   - Local development API responses must resolve in `< 150ms`.
-   - Any endpoint taking `> 500ms` locally must be profiled for unindexed database queries, N+1 query waterfalls, or missing projections.
+3. **Latency and performance baseline**:
+   - Capture response-time and resource baselines under a representative environment, dataset, concurrency, cache state, and user flow.
+   - Set acceptance targets from product expectations and measured deployment behavior (for example, an agreed percentile-based SLO). Local development latency is diagnostic evidence, not a universal pass/fail threshold.
+   - Profile endpoints that miss the agreed target; inspect query plans, N+1 calls, projections, serialization, network hops, and external dependencies before selecting a fix.
 
 ---
 
-### 🌐 2.4 Tier 4: Single Source of Truth & Context Law
+### 🌐 2.4 Tier 4: State Ownership and Data Consistency
 
-Per [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md), React Contexts are the sole guardians of entity state and API interactions.
+Verify one clear source of truth and responsible data/API ownership using the project's established state and data layers. React Context is one optional pattern; use [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md) only when it fits the selected React architecture.
 
-#### 2.4.1 The Context Law: Zero Direct Component API Calls
+The checklist and diagram below illustrate a React Context profile. For another state manager, server-rendered flow, or direct server-data model, verify the equivalent ownership, deduplication, mutation, and consistency boundaries instead. Mark React-specific checks NOT APPLICABLE when Context is not used.
+
+#### 2.4.1 React Context Profile Example
+When the project deliberately uses React Context as its domain API/state owner, route relevant operations through that layer. In other architectures, direct component queries may be appropriate when they follow the selected data-fetching and state-ownership pattern.
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ ❌ FORBIDDEN ANTI-PATTERN                                                  │
-│ Inside /app/programs/page.tsx:                                              │
-│ const res = await fetch('/api/programs');                                   │
-│ const data = await res.json();                                              │
-│ // Direct fetch bypasses global cache, causes state desync and duplicate code│
+│ EXAMPLE: In a Context-owned React profile, delegate through the chosen layer │
+│ const programs = useProgramContext();                                        │
+│ await programs.load();                                                       │
+│ Otherwise use the app's selected query/cache/server-data owner.              │
 └─────────────────────────────────────────────────────────────────────────────┘
                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ ✅ THE CONTEXT LAW                                                          │
+│ CONTEXT-PROFILE EXAMPLE                                                     │
 │ Inside /app/programs/page.tsx:                                              │
 │ const { programs, isLoading, createProgram } = useProgram();                │
 │ // Consumes centralized, reactive state with single source of truth         │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### 2.4.2 Context Integrity Verification Checklist:
+#### 2.4.2 Context Profile Checks (only when Context is used):
 - [ ] **Context Function Availability**: Before creating a direct API call or local state, verify if a Context already exists for this domain (`ProgramContext`, `OrderContext`, `UserContext`, `RoleContext`, `CustomerContext`, `CmsPageContext`, etc.).
 - [ ] **Zero Zombie Context Methods**: Audit the Context file. Are there functions defined in the Context interface (e.g. `archiveProgram()`, `exportOrders()`) that are never imported or called anywhere in the app? Either wire them up to their UI triggers or safely prune them.
 - [ ] **State Reuse Verification**: If a Context already holds `userList` or `companySettings`, verify that pages do NOT re-fetch this data independently.
@@ -298,10 +279,10 @@ Before finalizing any code modification:
 
 ### ✍️ 2.6 Tier 6: UI Copywriting Abstraction & Human Predictability Standards
 
-UI microcopy is the primary contract between the software and the human user. Technical jargon must never leak through this layer.
+UI microcopy is part of the contract between the product and its users. Use language they understand; technical terms can be appropriate in developer and expert tools when they help the user act accurately.
 
 #### 2.6.1 The Non-Technical Copywriting Law
-> 🚫 **STRICTLY FORBIDDEN**: Exposing internal database queries, backend architecture terms, framework pipelines, or developer workflows on user-facing UI elements.
+Avoid implementation details that do not help the user complete a task. Preserve useful technical terms in products for technical audiences, and explain uncommon errors with a concrete recovery action.
 
 | Leaked Technical Jargon (❌ Strictly Prohibited) | Clean Human-Centered UX Copy (✅ Mandatory) |
 | :--- | :--- |
@@ -314,51 +295,41 @@ UI microcopy is the primary contract between the software and the human user. Te
 | `"Error: MongoError E11000 duplicate key"` | `"A program with this code already exists. Please choose another."` |
 
 #### 2.6.2 The Human Predictability & Discovery Test
-Every button, filter, and action must pass the **Predictable Mental Model Test**:
+Review important controls against the user's mental model and product conventions:
 1. **Can a first-time human user predict where this option lives?**
    - Destructive actions (e.g., Delete, Archive) must reside within danger zones, require explicit confirmation, and use recognizable danger iconography.
    - Primary actions (e.g., Create, Save, Export) must be anchored in predictable header or footer action bars.
-   - Settings must be categorized logically: Personal Settings (`/settings`), Business Configuration (`/settings/system`), and CMS Content (`/cms`).
+   - Organize settings by the product's real tasks and user roles; the example routes above are specific to one application profile.
 2. **Predictable Feedback**:
-   - Every user click must provide immediate sensory feedback: button state change, loading spinner/task animation, and an unambiguous success or error toast.
-   - A user must never be left wondering: *"Did my click work, or is the page frozen?"*
+   - Give an action clear, timely feedback appropriate to its duration and outcome. Inline state, progress, a toast, or another pattern may fit; a toast or animation is not required for every click.
 
 ---
 
 ### 🎨 2.7 Tier 7: Visual, Responsive, Theme & Scroll Animation Fidelity
 
-Visual design is the first impression and the benchmark of software excellence.
+Review the visual states that changed against the product's design language, the user's task, and the agreed acceptance criteria.
 
 #### 2.7.1 Theme Token Adherence (Zero Rogue Colors)
-1. **Strict Design Token Enforcement**:
-   - Every color applied in Tailwind classes must trace back to the curated design tokens defined in [`design-system/DESIGN_ARCHITECTURE.md`](../design-system/DESIGN_ARCHITECTURE.md) and [`design-system/FRONTEND_DESIGN_RULES.md`](../design-system/FRONTEND_DESIGN_RULES.md).
-   - **Rogue Hex Codes Forbidden**: Hardcoded arbitrary colors (e.g. `bg-[#ff0033]`, `text-[#123456]`) are strictly forbidden unless dynamically loaded from the tenant's CMS database theme record.
-2. **Dual-Theme & CMS Theme Verification**:
-   - Test every page in both **Light Mode** and **Dark Mode**.
-   - Verify that text contrast satisfies WCAG AA standards (minimum `4.5:1` contrast ratio).
-   - Verify that tenant-customized brand colors saved in `WebsiteDetailsContext` or `CmsWebsiteDetails` apply seamlessly across buttons, badges, and accents.
+1. **Design tokens when the project uses them**:
+   - Keep repeated color, spacing, and typography choices consistent with the project's actual design tokens. Tailwind is not required.
+   - Use literal colors only when they fit the existing styling system and are justified; tenant/CMS theming is conditional on that product feature.
+2. **Theme and contrast verification**:
+   - Test every supported theme mode when the product offers a theme switch; otherwise verify the shipped theme.
+   - Check contrast using the applicable accessibility target and text size; do not apply one contrast ratio indiscriminately to every visual element.
+   - Verify tenant-customized colors only if tenant/CMS theming is part of the changed feature.
 
 #### 2.7.2 Typography & Font Family Verification
-- Verify that configured Google Fonts (e.g. `Outfit`, `Inter`, `Plus Jakarta Sans`) load without layout shifts (CLS).
-- Headings (`h1`, `h2`, `h3`) must use designated display font weights; body text must use crisp, legible weights.
+- Verify configured fonts load and display legibly; inspect layout shifts if the change affects font loading.
+- Follow the project's type scale and language coverage; a separate display font is optional.
 
 #### 2.7.3 60 FPS Micro-Animations & Scroll Parallax Audit
-1. **Fluid Motion Standards**:
-   - Button hover animations (per [`design-system/MASTER_HOVER_ANIMATION_SYSTEM.md`](../design-system/MASTER_HOVER_ANIMATION_SYSTEM.md)) must execute with hardware-accelerated transforms (`transform`, `opacity`) without causing CPU layout recalculations or dropped frames.
-   - Row deletion fabric-fold and dustbin animations (per [`design-system/ROW_CARD_DELETE_DUSTBIN_ANIMATION.md`](../design-system/ROW_CARD_DELETE_DUSTBIN_ANIMATION.md)) must trigger exactly once, run smoothly, and collapse surrounding rows without stutter.
-2. **Scroll-Driven Animation Verification**:
-   - CMS section scroll animations and DAM image parallax effects must execute at 60 FPS.
-   - **Scroll API Storm Prevention**: Scroll listeners must be passive and debounced; scrolling down a page must NEVER trigger unthrottled API calls or re-renders.
+1. **Motion when changed or used**:
+   - Check interaction, interruption, reduced-motion behavior, and final data/layout state for motion in scope. Avoid costly layout work when measurement shows it harms responsiveness.
+2. **Scroll-driven effects when present**:
+   - Profile the effect on supported devices and ensure scroll events do not trigger unnecessary network calls or work. A fixed 60 FPS guarantee is not a universal acceptance gate.
 
 #### 2.7.4 Multi-Viewport Mobile & Responsive Audit
-Every page must be verified across three distinct viewport dimensions:
-1. **Desktop Viewport (`1440x900`)**: Full layout, resizable sidebar, multi-column data tables.
-2. **Tablet Viewport (`768x1024`)**: Adaptive grid layouts, collapsible toolbars.
-3. **Mobile Viewport (`390x844` - iPhone standard)**:
-   - Zero horizontal scrollbar or content clipping.
-   - Tables automatically morph into mobile card stacks per [`modules/DATA_TABLE_AND_CARDS_SYSTEM.md`](../modules/DATA_TABLE_AND_CARDS_SYSTEM.md).
-   - Public pages render the fixed bottom navigation bar; dashboard pages render the floating bottom glass pill (`Menu`) with Dual Close Controls per [`modules/MOBILE_NAVIGATION_AND_LAYOUT.md`](../modules/MOBILE_NAVIGATION_AND_LAYOUT.md).
-   - Touch targets must be at least `44x44px` with adequate padding.
+Choose representative viewport sizes and input methods from the product's supported devices and actual breakpoints. Verify no content or controls become unreachable, the chosen navigation still fits, and touch targets/spacing meet the applicable accessibility target. A table-to-card transformation, bottom tab bar, dashboard pill, and draggable sidebar are optional patterns.
 
 ---
 
@@ -535,7 +506,7 @@ Whenever an agent or developer operates on a file, follow this exact matrix:
 
 ### 4.1 When Creating a New File
 1. **Check for Existing Modules / Packages**: Verify that an existing utility or library does not already perform this task.
-2. **Context Alignment**: If creating a new page or domain feature, ensure it consumes its domain React Context (`models/` -> `context/`).
+2. **State Ownership Alignment**: If the project uses domain React Context, use it where appropriate; otherwise follow the selected query, cache, server-data, or state-management architecture.
 3. **Step-by-Step Algorithmic Code Writing**: Write code line-by-line with explicit purpose.
 4. **Compile Check**: Run the configured typecheck command when the project uses TypeScript and a checker is available.
 5. **Adversarial Chaos Testing**: Fuzz the new file's exports with invalid types, nulls, and edge cases.
@@ -562,9 +533,9 @@ Whenever an agent or developer operates on a file, follow this exact matrix:
 
 ---
 
-## 📝 5. Standardized Verification Evidence Log Template
+## 📝 5. Verification Evidence Log Example
 
-Whenever marking a task as `[x]` in `SPRINTS.md` or opening a pull request, paste and complete this evidence block:
+Use an evidence record appropriate to the project and task. The following is an illustrative React/TypeScript/MongoDB role-management example; remove or mark inapplicable checks NOT APPLICABLE and replace every claim with evidence from the actual project:
 
 ```markdown
 - [x] Task Name: [e.g. Implement Granular Role Permission Matrix Studio]
@@ -580,7 +551,7 @@ Whenever marking a task as `[x]` in `SPRINTS.md` or opening a pull request, past
     - Confirmed MongoDB collection `roles` mutated only `permissions` field on targeted role; all other tenant roles untouched.
     - UI table updated reactively in real time without page reload.
     - Verified network tab: exactly 1 fetch executed on load, latency: 48ms.
-  - **Tier 4 (Single Source of Truth & Context Law)**:
+  - **Tier 4 (State Ownership)**:
     - Verified `RoleContext.tsx` consumed via `useRole()`; zero direct component `fetch()` calls.
     - Zero zombie context methods.
   - **Tier 5 (Line-by-Line Audit & Dead Code Purge)**:

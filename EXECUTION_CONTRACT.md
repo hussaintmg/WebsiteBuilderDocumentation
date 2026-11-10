@@ -14,11 +14,14 @@ For every request, define:
 - User-visible outcome.
 - Functional behavior and edge cases.
 - Affected routes/components/API/data/permissions.
+- Security review scope: relevant trust boundaries, untrusted inputs, sensitive data, exposed operations and applicable controls, whether or not authentication exists.
 - Required and dependency-required changes.
 - Out-of-scope areas.
 - Acceptance tests and rollback concerns.
 
 Broad inspection does not authorize broad unrelated modification. Keep the existing design language unless a redesign is requested.
+
+Security review applies to every task. Assess validation, output handling, authorization and tenant isolation when present, secrets, data exposure and abuse controls as relevant to the discovered product. Implement only controls the product needs; do not introduce authentication or security infrastructure by default. Never treat client-side hiding as authorization or promise zero vulnerabilities.
 
 ## 3. Architecture selection
 The repository is the source of truth. Do not force:

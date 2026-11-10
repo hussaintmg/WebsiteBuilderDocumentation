@@ -5,19 +5,21 @@
 **Related Documents:**
 - [`MAIN_AGENT_DIRECTIVE.md`](../MAIN_AGENT_DIRECTIVE.md) (Master Autonomous Execution Directive)
 - [`PLAN_BUILDER.md`](../PLAN_BUILDER.md) (Project Scaffolding & Sprint Planning Specification)
-- [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md) (The 7-Tier Universal Verification Lifecycle)
+- [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md) (Risk-matched verification examples)
 - [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md) (Root Models & Contexts Single Source of Truth)
 - [`rules/RBAC_SECURITY_RULES.md`](./RBAC_SECURITY_RULES.md) (Sovereign Role-Based Access Control)
+
+> **Applicability:** This is a planning and review reference, not a required architecture. The six phases and the subsystem recipes below are candidate prompts. Select, combine, reorder, or omit them from the user's outcomes and the repository's real stack. Authentication, MongoDB, React Context, biometrics, multi-tenancy, CMS, payments, animations, and named navigation patterns apply only when the product requires them. Assess security on every task, but choose controls from actual trust boundaries. Follow the [Engineering Excellence Playbook](../modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md) and [Execution Contract](../EXECUTION_CONTRACT.md) when a legacy example conflicts.
 
 ---
 
 ## 📑 Table of Contents
 1. [The Principal Engineer Mindset & Cognitive Decision Framework](#1-the-principal-engineer-mindset--cognitive-decision-framework)
 2. [Line-by-Line Foresight & Future-Proofing Architecture](#2-line-by-line-foresight--future-proofing-architecture)
-3. [The Non-Breaking Phased Execution Law (Open-Closed Architectural Phasing)](#3-the-non-breaking-phased-execution-law)
-4. [The 6-Phase Master Development Sequence](#4-the-6-phase-master-development-sequence)
+3. [Incremental Change Principle](#3-incremental-change-principle)
+4. [The Six-Phase Example Development Sequence](#4-the-six-phase-example-development-sequence)
 5. [Expert Problem-Solving Methodology (Root Cause vs Symptom)](#5-expert-problem-solving-methodology)
-6. [The Principal Code Review Protocol](#6-the-principal-code-review-protocol)
+6. [A Risk-Matched Code Review Checklist](#6-a-risk-matched-code-review-checklist)
 7. [Summary of Exported Rules, Invariants & Anti-Patterns](#7-summary-of-exported-rules-invariants--anti-patterns)
 
 ---
@@ -37,7 +39,7 @@ Building an enterprise-scale software application is not merely about making fea
 │ NOVICE / QUICK-FIX MINDSET            │ PRINCIPAL / ARCHITECT MINDSET                  │
 ├───────────────────────────────────────┼────────────────────────────────────────────────┤
 │ • Writes code immediately             │ • Models data flow & boundaries first          │
-│ • Tight coupling & inline API calls   │ • Encapsulates in single-source Contexts       │
+│ • Tight coupling & inline API calls   │ • Uses suitable, explicit ownership boundaries│
 │ • Patches symptoms with quick `if`s   │ • Diagnoses & fixes fundamental root cause     │
 │ • Hacks existing working files        │ • Extends via new modular files (OCP)          │
 │ • Assumes happy-path data arrives     │ • Defensive null-safety & adversarial fuzzing  │
@@ -46,9 +48,9 @@ Building an enterprise-scale software application is not merely about making fea
 ```
 
 ### Core Invariants of the Expert Mindset
-1. **The Inversion Principle**: Always invert the problem. Before planning how a feature succeeds, plan how it could fail: network timeouts, malformed payloads, race conditions, expired session tokens, and out-of-order responses. Build the defense first.
-2. **The Self-Containment Law**: Every subsystem (Chat, CMS, AI Copilot, Blogs, Enquiries) must exist as a sovereign, self-contained unit. It communicates strictly through typed interfaces and domain contexts. It can be turned off via a feature flag without causing a single compile error or broken link elsewhere in the codebase.
-3. **Zero Emotional Attachment to Code**: The best code is often the code you didn't have to write. Eliminate unnecessary abstractions. Do not invent complex custom state machines when a clean, standard primitive suffices.
+1. **Consider failure paths**: Before implementing behavior, consider relevant failures such as timeouts, malformed payloads, race conditions, expired sessions, and out-of-order responses. Add defenses proportionate to the feature's risks.
+2. **Choose clear boundaries**: Give subsystems explicit interfaces and ownership where that reduces coupling or makes access, replacement, and testing clearer. Separate files, domain contexts, and feature flags are options when they fit the existing stack; they are not mandatory for every feature.
+3. **Avoid unnecessary complexity**: Prefer a standard primitive when it meets the requirement. Add abstractions or custom state machines only when they solve a concrete problem.
 
 ---
 
@@ -85,11 +87,10 @@ Every single line of code committed to the repository is either an **asset** or 
 
 ---
 
-## 3. The Non-Breaking Phased Execution Law
+## 3. Incremental Change Principle
 
-### The Master Mandate:
-> 🛡️ **THE OPEN-CLOSED PHASED BUILD LAW**:  
-> **"Every subsequent phase must build upon previous phases without breaking them. Existing working code should only be enhanced, never dismantled. All major new features and subsystems MUST reside in dedicated, newly created files that integrate cleanly through established interfaces."**
+### Incremental Change Principle
+> Prefer changes that preserve working behavior and make regressions visible. Extend or refactor existing files when that is the clearest safe design; use dedicated modules when a real boundary benefits from them. No phase or file-layout rule can prohibit a necessary, reviewed migration or fix.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -98,74 +99,70 @@ Every single line of code committed to the repository is either an **asset** or 
 │ PHASE 1: FOUNDATION & AUTH    ───────► Working DB, User Auth & Root Shells             │
 │                                        │ (Locked & Verified ✅)                        │
 │                                        ▼                                               │
-│ PHASE 2: CORE DOMAIN PURPOSE  ───────► Extends Phase 1 via Root Models & Domain Context│
-│                                        │ (Zero edits to Auth logic ✅)                 │
+│ PHASE 2: CORE DOMAIN PURPOSE  ───────► Builds the product's required domain workflows│
+│                                        │ (Preserve auth behavior where applicable)    │
 │                                        ▼                                               │
-│ PHASE 3: VISUAL DESIGN POLISH ───────► Skins Phase 2 with Tailwind & Micro-Animations  │
-│                                        │ (Zero changes to underlying API logic ✅)     │
+│ PHASE 3: VISUAL DESIGN POLISH ───────► Refines task clarity, access, and product style│
+│                                        │ (Preserve service contracts where applicable)│
 │                                        ▼                                               │
-│ PHASE 4: ADVANCED SUBSYSTEMS  ───────► Adds NEW self-contained files in `modules/`     │
-│                                        │ (Chat, AI, CMS, Blogs, Enquiries)             │
-│                                        │ (Zero breakage of core domain tables ✅)      │
+│ PHASE 4: PRODUCT CAPABILITIES  ───────► Adds the capabilities the product requires   │
+│                                        │ (Chat, AI, CMS, content, or other workflows) │
 │                                        ▼                                               │
-│ PHASE 5: SOVEREIGN SECURITY   ───────► Wraps routes & buttons in RBAC & Edge Proxies   │
-│                                        │ (Hardens system without rewriting code ✅)    │
+│ PHASE 5: SECURITY REVIEW       ───────► Addresses the actual actors and trust boundaries│
 │                                        ▼                                               │
-│ PHASE 6: VERIFICATION & AUDIT ───────► 7-Tier Universal Verification & Code Review Gate│
+│ PHASE 6: VERIFICATION & AUDIT ───────► Risk-matched verification and review            │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### The 3 Laws of Phase Isolation:
-1. **The Additive Schema Law**: Database models evolve additively. You may add new optional fields with default values, or create new collections. You **NEVER** rename, remove, or mutate existing fields in a way that breaks earlier phase queries.
-2. **The New File Mandate**: When building a new subsystem (e.g., Chat, AI Copilot, Newsletter, Blogs), **100% of the subsystem's models, contexts, hooks, and views must be created in dedicated new files**. Existing files are touched strictly to import and mount the new capability.
-3. **The Regression Invariant**: Any automated test or verification check that passed in Phase $N$ **MUST** pass in Phase $N+1$ without modifying the test assertions.
+1. **Schema-change review**: Model schema changes need an impact and migration plan. Additive changes can reduce risk, but do not make incompatible renames or deletions without a coordinated migration and rollback strategy.
+2. **Boundary fit**: Put code where the existing architecture and feature boundaries make it easiest to understand and maintain; avoid file-count rules.
+3. **Regression evidence**: Preserve relevant behavior and update checks when expected behavior intentionally changes. Run only the verification allowed by the task and project instructions; record what was and was not checked.
 
 ---
 
-## 4. The 6-Phase Master Development Sequence
+## 4. The Six-Phase Example Development Sequence
 
-To build any enterprise website or application with principal-level rigor, the agent and developer must execute strictly in this 6-phase sequence:
+Use these phases as a starting sequence for projects that benefit from them. A project plan should include only the phases and deliverables that apply, with acceptance criteria tied to the user's outcome.
 
 ---
 
-### Phase 1: Foundation & Identity Core (Zero-Debt Skeleton)
-- **Primary Goal**: Establish an unbreakable foundation and minimal authentication layer before writing any feature code.
+### Phase 1: Selected Foundations and Identity (when required)
+- **Primary Goal**: Establish the selected runtime, required shared foundations, and identity capability only if the product needs user accounts before its core workflow.
 - **Deliverables**:
-  1. Initialize clean Next.js App Router / Vite repository with strict TypeScript configuration (`tsconfig.json`).
-  2. Configure database connection pool and environment variables template (`.env.example`) per [`rules/BACKEND_CONNECTION_RULES.md`](./BACKEND_CONNECTION_RULES.md).
-  3. Scaffold the root `/models` and root `/context` directory structure per [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md).
-  4. Implement minimal, rock-solid Authentication: `User` model, password hashing (bcrypt), session tokens/JWT cookies, and baseline Login / Signup route handlers.
-  5. Mount the root navigation skeleton (Topbar and Sidebar shell).
-- **Exit Gate**: The user can register a new account, log in, receive a secure session cookie, view an empty authenticated dashboard, and log out with zero console warnings.
+  1. Initialize the user-selected runtime and language checks appropriate to the project.
+  2. Configure only the required services and secrets through the project's supported configuration approach.
+  3. Choose data and state structures if the product needs them; follow existing project conventions.
+  4. If accounts are required, integrate an established identity approach and the necessary sign-in/session flows.
+  5. Establish the shell and navigation needed for the actual product workflows.
+- **Exit Gate**: Required foundations support the first user workflow; identity checks apply only when the product uses accounts.
 
 ---
 
 ### Phase 2: Core Domain Purpose & Business Workflows
 - **Primary Goal**: Build the primary reason the application exists. If this is an e-commerce platform, build Products and Orders. If a healthcare portal, build Patients and Appointments. If an ERP, build Invoices and Inventory.
 - **Deliverables**:
-  1. Define primary MongoDB domain models in `models/` (e.g., `Order.ts`, `Program.ts`) with tenant scoping (`companyId`).
-  2. Implement corresponding domain React Contexts in `context/` (e.g., `OrderContext.tsx`), encapsulating 100% of API calls.
-  3. Implement primary REST/Serverless CRUD API routes with strict validation (`POST`, `GET`, `PATCH`, `DELETE`).
+  1. Define domain models using the selected data store and project conventions; add tenant scoping only when the product is multi-tenant.
+  2. Assign API and state ownership using the selected architecture; React Context is one possible approach.
+  3. Implement required API routes or server actions with validation and authorization appropriate to the exposed operations.
   4. Build functional master data tables and input forms.
-- **Exit Gate**: The primary business workflow works end-to-end. Records can be created, viewed, edited, filtered, and deleted with absolute database mutation fidelity.
+- **Exit Gate**: The primary business workflow reaches the expected persisted state and handles relevant failures without losing user intent.
 
 ---
 
 ### Phase 3: Visual Excellence, Design System & Ergonomics
-- **Primary Goal**: Transform functional layouts into an astonishing, premium, modern user interface without touching business logic.
+- **Primary Goal**: Make the interface clear, usable, accessible, and consistent with the product's design language. Visual polish is scoped to the requested work and should preserve business behavior.
 - **Deliverables**:
-  1. Implement the complete Tailwind design token system (HSL semantic colors, glassmorphism, glowing borders) per [`design-system/DESIGN_ARCHITECTURE.md`](../design-system/DESIGN_ARCHITECTURE.md).
-  2. Integrate custom typography (Outfit, Plus Jakarta Sans, Neofolio).
-  3. Replace generic form inputs with bespoke **Floating Label Inputs** (zero placeholders).
-  4. Implement resizable `h-dvh` Sidebar, mobile bottom navigation bar with drawer, and dashboard floating glass menu pill per [`modules/MOBILE_NAVIGATION_AND_LAYOUT.md`](../modules/MOBILE_NAVIGATION_AND_LAYOUT.md).
-  5. Add micro-animations (Framer Motion / Lucide animated icons), hover lift states, dustbin deletion animations, and shimmer skeleton loaders.
-  6. Enforce mobile responsive standard: zero horizontal page overflow (`overflow-x: hidden`) and minimum `44x44px` touch targets.
-- **Exit Gate**: The application looks like a world-class, state-of-the-art SaaS product across Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px`) viewports.
+  1. Refine the existing or selected design system to support the product's tasks and visual identity.
+  2. Choose type, inputs, navigation, and motion patterns that fit the content, platform, and user needs.
+  3. Check keyboard, assistive technology, responsive reflow, contrast, and reduced-motion behavior against the project's accessibility target.
+  4. Verify representative viewports and interaction states from the supported-device profile.
+- **Exit Gate**: The requested workflow is understandable and usable across supported viewports, with accessibility findings recorded.
 
 ---
 
 ### Phase 4: Advanced Subsystems Expansion (Modular Plug-ins)
-- **Primary Goal**: Integrate specialized, high-leverage subsystems as self-contained modular files without disturbing the core domain workflows.
+- **Primary Goal**: Integrate only the specialized subsystems required by product outcomes. Each item below is an example, not a default feature list.
 - **Deliverables**:
   1. **Omni-Chat & Socket.IO**: Real-time customer-staff messaging with Web Audio waveforms, bespoke video player with YouTube shortcuts, and inline PDF canvas ([`modules/CHAT_AND_COMMUNICATION_SYSTEM.md`](../modules/CHAT_AND_COMMUNICATION_SYSTEM.md)).
   2. **High-Concurrency Lightweight Sockets**: 2–4 KB connection footprints, per-user fault isolation, and 85% waveform quantization ([`modules/CHAT_LIGHTWEIGHT_CONCURRENCY_AND_COMPRESSION.md`](../modules/CHAT_LIGHTWEIGHT_CONCURRENCY_AND_COMPRESSION.md)).
@@ -175,33 +172,31 @@ To build any enterprise website or application with principal-level rigor, the a
   6. **Newsletter Studio & Blog Engine**: Canvas email composer, multimodal blog editor, and dynamic CMS blog loop sections ([`modules/NEWSLETTER_AND_BLOGS_SYSTEM.md`](../modules/NEWSLETTER_AND_BLOGS_SYSTEM.md)).
   7. **Automations & Notifications**: SMTP and WhatsApp dispatches ([`modules/AUTOMATIONS_AND_NOTIFICATIONS.md`](../modules/AUTOMATIONS_AND_NOTIFICATIONS.md)).
   8. **Keyboard Shortcuts Engine**: Cmd+K command palette and Vim navigation ([`modules/SHORTCUT_KEYS_SYSTEM.md`](../modules/SHORTCUT_KEYS_SYSTEM.md)).
-- **Exit Gate**: Each subsystem operates smoothly in isolation and interacts with other modules strictly via documented context hooks.
+- **Exit Gate**: Each selected capability has clear ownership and communicates through interfaces that fit the existing architecture.
 
 ---
 
-### Phase 5: Sovereign Security, Biometrics & Hardening
-- **Primary Goal**: Harden the entire platform against adversarial threats, unauthorized access, and cross-tenant data leakage.
+### Phase 5: Security Review and Risk Controls
+- **Primary Goal**: Assess security throughout the project and implement controls for its real actors, data, trust boundaries, exposed operations, and abuse cases. Authentication, roles, tenant controls, biometrics, and infrastructure are conditional.
 - **Deliverables**:
-  1. Enforce granular Role-Based Access Control (`<resource>:<action>`) across both frontend buttons (`PermissionGate.tsx`) and backend API endpoints per [`rules/RBAC_SECURITY_RULES.md`](./RBAC_SECURITY_RULES.md).
-  2. Implement custom AI Face Recognition biometrics (128-dimensional vector embeddings) per [`modules/AUTH_AND_FACELOCK.md`](../modules/AUTH_AND_FACELOCK.md).
-  3. Deploy Next.js Edge Middleware route proxy (`middleware.ts`), interception flash toasts (*"Aap is page pe nahi ja sakte hain"*), and session cache invalidation (`Cache-Control: no-store`) per [`modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md`](../modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md).
-  4. Enforce Developer Payment Safeguard logic per [`rules/PAYMENT_SAFEGUARD_RULE.md`](./PAYMENT_SAFEGUARD_RULE.md).
-  5. Implement standalone interactive Universal 404 Arcade Game page (`app/not-found.tsx`) per [`modules/NOT_FOUND_PAGE.md`](../modules/NOT_FOUND_PAGE.md).
-- **Exit Gate**: Penetration test passes: Non-owners cannot access Owner pages; tenant staff cannot query other tenant records; unauthorized URLs redirect cleanly with flash toasts.
+  1. Identify threat-relevant assets, actors, entry points, sensitive data, and trust boundaries.
+  2. Verify server-side authentication and authorization on protected operations; use roles, tenant scoping, and feature-specific controls only when applicable.
+  3. Review input handling, secret/data exposure, dependencies, abuse limits, and operational failure paths at a level suited to the change.
+  4. Use an independent or security-focused review when risk warrants it; record the tested surfaces and known gaps.
+  5. Consult the linked RBAC, identity, payment, route, or 404 recipes only when the corresponding product feature exists.
+- **Exit Gate**: Relevant security decisions and evidence are recorded; no checklist or penetration test alone is treated as proof of zero vulnerabilities.
 
 ---
 
-### Phase 6: Universal Verification, Chaos Testing & Code Review Gate
-- **Primary Goal**: Subject the complete build to rigorous adversarial testing and line-by-line code review before marking work complete.
+### Phase 6: Risk-Matched Verification & Review
+- **Primary Goal**: Verify changed behavior with project-configured checks and risk-appropriate review. Select relevant verification tiers; do not run unrelated checks or require TypeScript, browser, or database checks where they do not apply.
 - **Deliverables**:
-  1. Execute the **7-Tier Universal Verification Lifecycle** per [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md).
-  2. **Tier 1 (Static Gate)**: `npx tsc --noEmit` and `npm run build` must succeed with Exit Code 0 and zero TypeScript errors.
-  3. **Tier 2 (Chaos Monkey / Brainless User)**: Fuzz every form and endpoint with `null`, `undefined`, extreme strings, and frantic multi-clicks; assert zero white-screens.
-  4. **Tier 3 (Database Mutation Fidelity)**: Verify mutations update only intended fields.
-  5. **Tier 4 (Context Law)**: Assert zero direct component API calls.
-  6. **Tier 5 (Copywriting Standards)**: Assert zero leaked technical jargon on the UI.
-  7. **Tier 6 (Visual & Responsive)**: Verify theme toggles, 60 FPS animations, and mobile viewports.
-- **Exit Gate**: Fresh terminal output evidence recorded in `SPRINTS.md`. Only then is the build signed off.
+  1. Select checks from [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md) that cover the changed behavior and risk.
+  2. Use configured type checks, build steps, or linters when relevant to the changed surface.
+  3. For security-sensitive changes, verify authorization, tenant/resource isolation, validation, and abuse handling where applicable.
+  4. For data mutations, verify the intended state transition and failure behavior using permitted evidence.
+  5. For UI changes, inspect relevant keyboard, accessibility, responsive, and motion states; evaluate performance only where the change warrants it.
+- **Exit Gate**: Record evidence and unverified surfaces in the project's established review or delivery record.
 
 ---
 
@@ -233,32 +228,32 @@ When a bug, edge case, or unexpected obstacle arises, a Principal Engineer follo
 
 ---
 
-## 6. The Principal Code Review Protocol
+## 6. A Risk-Matched Code Review Checklist
 
-Before any code is committed, merged, or claimed complete, it must pass the **8-Point Principal Code Review Checklist**:
+Select applicable review questions from this example checklist based on the project and diff. It is not a universal pass gate:
 
 1. **Non-Breaking Invariant**: Did this change break or modify any working behavior from previous phases?
-2. **Context Law Adherence**: Does any component make direct `fetch()` or `axios()` calls instead of using its domain Context?
-3. **Type Safety & Zero `any`**: Are all request payloads, API responses, and component props strictly typed?
-4. **Memory Leak Audit**: Are all event listeners, intervals, audio contexts, and socket subscriptions cleanly torn down in `useEffect` cleanup returns?
-5. **Defensive Error Handling**: Are all async operations wrapped with clean fallback UI and user-facing polite error toasts?
-6. **Performance & O(N) Efficiency**: Are heavy operations memoized with `useMemo`/`useCallback`? Are database queries indexed?
-7. **Mobile Touch & Overflow**: Does the page scroll horizontally on a `390px` mobile viewport? Are all interactive touch targets at least `44x44px`?
+2. **Ownership Boundaries**: Do data fetching and mutations follow the project's established API and state ownership?
+3. **Type Safety**: Are important interfaces and untrusted inputs validated and represented clearly in the selected language?
+4. **Resource Lifecycle**: Where the change opens listeners, timers, media, or subscriptions, are they released using the project's lifecycle patterns?
+5. **Defensive Error Handling**: Where failures affect a user workflow, is status truthful and is a useful recovery path available?
+6. **Performance & Query Cost**: Did the change affect a measured bottleneck or add unbounded work? Are indexes based on real query shapes?
+7. **Supported Devices**: Does the change work across the project's actual viewport/device support range?
 8. **UI Copywriting Hygiene**: Is any technical backend error (e.g. `MongoServerError: E11000 duplicate key`) exposed directly to the user?
 
 ---
 
 ## 7. Summary of Exported Rules, Invariants & Anti-Patterns
 
-### Non-Negotiable Invariants:
-1. **Extension over Modification**: Always add new capabilities via new modular files.
-2. **Evidence Before Assertions**: Never claim code works without running verification commands.
-3. **Single Source of Truth**: All domain state belongs in its designated React Context.
-4. **Zero Unilateral Destruction**: Destructive actions (deletions, bulk overwrites) require explicit human confirmation.
+### Cross-Project Principles:
+1. **Preserve behavior intentionally**: Review the effects of changes; make migrations explicit where contracts or data must change.
+2. **Evidence before claims**: Distinguish executed verification from assumptions, unavailable checks, and out-of-scope checks.
+3. **Clear state ownership**: Give each important state/data flow a clear source of truth using suitable project patterns.
+4. **Safe destructive operations**: Use confirmation, recovery, and authorization suited to the impact and product workflow.
 
 ### Toxic Anti-Patterns to Eliminate:
 - ❌ Hardcoding URLs or credentials in component files.
 - ❌ Putting `window.location.reload()` in a mutation handler instead of updating context state.
-- ❌ Using generic alert dialogs (`alert()`) instead of glowing Framer toasts.
+- ❌ Showing raw technical exceptions or losing the user's work after an operation fails.
 - ❌ Allowing text inputs to overflow mobile screens.
-- ❌ Merging features without verifying TypeScript compiler exit code 0.
+- ❌ Claiming a check passed without running it and recording relevant evidence.

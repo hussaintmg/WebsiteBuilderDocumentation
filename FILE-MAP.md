@@ -51,6 +51,8 @@
   - `rules/TESTING_AND_VERIFICATION.md`: Project-aware verification guidance (Static, Adversarial Chaos, DB Mutation, Context, Dead Code, Copywriting, Visual).
   - `rules/BACKEND_CONNECTION_RULES.md`: Server-to-server contracts, DB connection caching, and API standards.
   - `rules/RBAC_SECURITY_RULES.md`: Role definitions (Developer, Owner, Admin, Staff, Customer), security matrices, permission guards.
+  - `modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md`: Routes security, UX/design, architecture, clean implementation, measured optimization, planning, skills, and review to the relevant local guides and reviewed sources.
+  - `modules/SEARCH_AND_SEO_SYSTEM.md`: Conditional public SEO, accessible autocomplete, optional Boolean query parsing, search security and measured database/search-service scaling.
   - `rules/PAYMENT_SAFEGUARD_RULE.md`: Developer monthly hosting & maintenance payment banner and grace period rules.
 - **Flow**:
   `Sprint Tasks ➔ SAFE_DEVELOPMENT_AND_FILE_MAP_RULES ➔ Targeted Code ➔ TESTING_AND_VERIFICATION ➔ FILE-MAP Sync`
@@ -96,7 +98,7 @@
 - **Primary Files**:
   - `modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md`: Order-bound idempotency keys, Redis mutex lock, Inquire-Before-Charge (IBC) protocol, dual reconciliation (webhooks + BullMQ poller), JazzCash/Stripe adapters, `useResilientPayment` Hook.
   - `modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md`: Example `MediaAsset` schema, polymorphic `<UnifiedMedia />` resolver, Direct-to-Storage presigned uploads (bypassing Vercel 4.5MB limits), 2MB chunked GridFS streaming, and edge caching (`/api/media/[id]`).
-  - `modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`: 5 pillars of slow-network speed: Adaptive WebP/AVIF images, 20-char BlurHash LQIP, React Server Component streaming (<50ms TTFB), MongoDB projection pruning (90% JSON reduction), IndexedDB offline-first SWR cache, and auto-degradation.
+  - `modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`: Optional slow-network techniques including responsive media, server streaming, data selection, scoped caching, and measured budgets.
   - `modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md`: 3-tier capacity planning, BullMQ 30s heartbeat failover, L1/L2 Redis cache, payment circuit breakers.
   - `modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md`: 20 production high-scale blueprints (20M Likes buffer, feeds, reminders, Uber H3 rides).
 - **Flow**:
@@ -112,10 +114,12 @@
 - **Primary Files**:
   - `scripts/audit-engine.js`: Architecture-aware evidence runner; executes configured test/build/typecheck/lint scripts and reports missing checks as NOT CONFIGURED. No universal score gate.
   - `modules/EXISTING_PROJECT_RETROFIT_ENGINE.md`: 6-stage end-to-end modernization protocol for existing websites.
-  - `modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`: 0ms optimistic UI updates, 300ms settling debounce, AbortController cancellation for pagination, cart steppers, slides, and likes.
+  - `modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`: Optional optimistic updates and request coalescing for suitable high-frequency interactions; cancellation and timing are workload-dependent.
   - `modules/ORDER_SLIDE_WORKFLOW.md`: Master order table + 1-by-1 slide carousel review workflow.
   - `modules/DATA_TABLE_AND_CARDS_SYSTEM.md`: Marquee box drag selection, tri-state sorting, smart pagination.
   - `modules/CMS_ENGINE.md`: WYSIWYG/Monaco CMS, variable registry, dynamic PDF canvas, email builder.
+  - `modules/SEARCH_AND_SEO_SYSTEM.md`: Separates public SEO from internal search; defines when autocomplete, Boolean syntax, indexing, and a dedicated search service apply.
+  - `modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md`: Cross-disciplinary project workflow, installed/local/external skill map, source review criteria, and evidence-based security, UX, architecture, performance, planning, and code review.
   - `modules/AUTH_AND_FACELOCK.md`: Biometric face embeddings (128-d vectors), multi-account auth, strict zero-demo security policy & inter-auth navigation ergonomics.
   - `modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md`: Dual-tier settings (Normal & System), live test buttons, zero-leak flags.
   - `modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md`: Edge middleware, interception toasts, session cache invalidation.
@@ -193,8 +197,8 @@
 | File Path | Type | Main Responsibility | Important For | Confidence |
 | :--- | :--- | :--- | :--- | :--- |
 | `modules/EXISTING_PROJECT_RETROFIT_ENGINE.md` | Module | 6-stage end-to-end modernization protocol for existing websites | Codebase Retrofit | Verified |
-| `modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md` | Module | Optimistic multi-click batching, 300ms settling debounce, AbortController | High-Frequency UI | Verified |
-| `modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md` | Module | 5 pillars of slow-network speed: BlurHash LQIP, RSC streaming, projection pruning, offline SWR | Performance | Verified |
+| `modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md` | Module | Optional optimistic updates and coalescing for suitable high-frequency interactions | High-Frequency UI | Verified |
+| `modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md` | Module | Optional, workload-measured low-bandwidth and performance techniques | Performance | Verified |
 | `modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md` | Module | Polymorphic MediaAsset, Vercel 4.5MB bypass, 2MB chunked GridFS, edge caching | Media Storage | Verified |
 | `modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md` | Module | Idempotency keys, Redis mutex lock, Inquire-Before-Charge, cron reconciliation | Payment Processing | Verified |
 | `modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md` | Module | 3-tier scaling matrix, BullMQ failover, L1/L2 Redis cache | High Scale Backend | Verified |
@@ -202,6 +206,8 @@
 | `modules/ORDER_SLIDE_WORKFLOW.md` | Module | Master order table + 1-by-1 slide carousel review | Order Processing | Verified |
 | `modules/DATA_TABLE_AND_CARDS_SYSTEM.md` | Module | Marquee drag selection, smart pagination, column sorting | Data Exploration | Verified |
 | `modules/CMS_ENGINE.md` | Module | WYSIWYG/Monaco CMS, dynamic PDF canvas, email builder | Content Management | Verified |
+| `modules/SEARCH_AND_SEO_SYSTEM.md` | Module | Public SEO boundaries, accessible autocomplete, optional safe Boolean search, and workload-based indexing | Search & Discoverability | Verified |
+| `modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md` | Module | End-to-end engineering method and skill/source routing across security, UX, architecture, code quality, performance, planning, and review | Cross-Cutting Engineering | Verified |
 | `modules/AUTH_AND_FACELOCK.md` | Module | Biometric face embeddings, zero-demo policy, inter-auth nav ergonomics | Identity & Security | Verified |
 | `modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md` | Module | Dual-tier settings, live test buttons, zero-leak flags | Platform Settings | Verified |
 | `modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md` | Module | Edge middleware, interception toasts, session cache invalidation | Route Security | Verified |
@@ -224,11 +230,13 @@
 
 ## 🔄 Critical Execution Flows
 
+> These flows are examples for larger SaaS-style features. They do not prescribe a payment system, multitenancy, caching, specific provider, fixed latency, or asset budget for every project. Numeric outcomes are illustrative; consult the linked module and measure against the consuming project's requirements.
+
 ### Flow 1: Safe Feature Addition Flow (Zero-Regression & Anti-Bloat)
 1. `rules/SAFE_DEVELOPMENT_AND_FILE_MAP_RULES.md` (Read pre-flight rules)
 2. `FILE-MAP.md` (Trace existing entry points, models, and contexts)
 3. `rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md` (Extend models/context additively; reuse utilities)
-4. `rules/TESTING_AND_VERIFICATION.md` (Execute 7-tier verification lifecycle)
+4. `rules/TESTING_AND_VERIFICATION.md` (Select verification checks for the changed behavior and risk)
 5. `FILE-MAP.md` (Synchronize and record updated verified state)
 
 ### Flow 2: Project Onboarding & Scaffolding Flow
@@ -283,7 +291,7 @@
 - Git tree contained 102 entries: 92 files and 10 directories at the time this map was refreshed.
 - Runtime scripts are under `scripts/`; there is no `lib/resolve-paths.js` or `bin/website-builder.js`.
 - `package.json` is required for the documented npm command workflow and is restored on the overhaul branch.
-- Treat this map as a navigation aid, not proof that every implementation is current. Re-run `npm test` and `npm run validate:docs` after documentation changes.
+- Treat this map as a navigation aid, not proof that every implementation is current. Follow the consuming project's verification instructions; do not claim checks were run without fresh evidence.
 
 
 ## New Execution and Quality Engines

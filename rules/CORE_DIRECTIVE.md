@@ -14,7 +14,12 @@ Read [../../EXECUTION_CONTRACT.md](../EXECUTION_CONTRACT.md) before applying the
 - Missing tests/build/typecheck are NOT CONFIGURED or NOT VERIFIED, never a pass.
 - Inspect widely; change only requested outcomes and necessary dependencies.
 
-## 1. The 10 Ironclad Engine Laws
+## 1. Cross-Cutting Security Rule and 10 Ironclad Engine Laws
+
+### Law 0: Review Security on Every Project
+- For every task, identify the relevant trust boundaries, untrusted inputs, sensitive data, exposed operations and applicable security controls—even when the site has no login system.
+- Apply only controls that fit the real product and stack. Authentication, RBAC, rate limiting and extra infrastructure are conditional features, not universal additions.
+- Enforce access decisions at trusted server boundaries; a hidden UI control is not authorization. Report unverified risks plainly. No checklist or scan can guarantee zero vulnerabilities.
 
 ### Law 1: Rule Zero (Plan First, Code Second)
 Never start writing production code until a structured implementation plan (`/.project/PLAN.md` or task plan) is created and aligned with the user.

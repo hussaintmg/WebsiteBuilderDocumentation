@@ -2,13 +2,15 @@
 
 > **Applicability:** This is a planning template, not a mandatory architecture. Read [EXECUTION_CONTRACT.md](./EXECUTION_CONTRACT.md) first. The Next.js + MongoDB + Tailwind structure below is an example profile only. For an existing project, preserve its actual stack; for a greenfield project, choose each technology from requirements and trade-offs. Mark irrelevant modules NOT APPLICABLE instead of enabling everything.
 
-> **FOR THE AGENT**: When conducting project onboarding or starting a new build, use this guide to compile the user's interview responses into a concrete, executable project directory (`/.project/`).
+> **FOR THE AGENT**: Use this guide as a starting template when project planning benefits from a dedicated `.project/` area. First derive the plan from the user's interview responses, observed repository, and [Engineering Excellence Playbook](./modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md). Preserve an established planning system if the project already has one.
+
+> **Template use rule:** This file contains many examples from a large SaaS profile. Never copy its full directory tree, feature matrix, acceptance criteria, architecture, or six sprint phases as universal requirements. Select only items justified by the product; remove or mark the rest `NOT APPLICABLE` with a short reason. Authentication, RBAC, multi-tenancy, database models, payment, CMS, AI, chat, 3D, sidebars, animations, and named libraries are opt-in capabilities. A small static site may need only content, routing, accessibility, metadata, and deployment notes.
 
 ---
 
 ## 🏗️ The Project Blueprint Directory Structure
 
-Whenever an agent initializes a project, it must create a dedicated project folder at the root:
+When the repository has no suitable planning location, create a dedicated project folder at the root (or the established per-project location in a monorepo):
 
 ```
 <project_root>/
@@ -24,7 +26,7 @@ Whenever an agent initializes a project, it must create a dedicated project fold
 
 ## 📄 File 1: `/.project/PLAN.md` Template
 
-The agent must generate `PLAN.md` using the following standardized layout:
+Generate `PLAN.md` from the following adaptable layout. Keep the sections that answer real project questions; omit or mark inapplicable examples instead of leaving speculative features enabled:
 
 ```markdown
 # Project Plan: [Project Name]
@@ -71,12 +73,14 @@ The agent must generate `PLAN.md` using the following standardized layout:
 | **Advanced System Designs & Hyper-Scale Patterns** | [Enabled/Disabled] | 20M Likes Buffer, Hybrid Push/Pull Feeds, Millions-Scale Reminders, Uber H3 Hexagonal Rides with Surge Pricing, CQRS Search, and 20 Production System Designs (`modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md`) |
 | **Payment Idempotency & Reconciliation Engine** | [Enabled/Disabled] | Order-bound idempotency keys, Redis Mutex locking, Inquire-Before-Charge (IBC) timeout recovery, dual webhooks + BullMQ poller reconciliation (`modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md`) |
 | **Multi-Storage Polymorphic Media Engine** | [Enabled/Disabled] | Heterogeneous storage (Local, Vercel Blob, Supabase, Firebase, S3/R2, GridFS), presigned uploads, 2MB chunked GridFS streaming for Vercel Free plan, polymorphic `<UnifiedMedia />` resolver (`modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md`) |
-| **Low-Bandwidth & Performance** | When required by measured constraints | 5 Pillars of Low-Bandwidth Speed: Adaptive WebP/AVIF images with BlurHash LQIP, React Server Component streaming (<50ms TTFB), MongoDB projection pruning, IndexedDB offline-first SWR cache, and 80KB JS budget (`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`) |
-| **Optimistic Rapid-Click Batching Engine** | For high-frequency interactions where it fits | 0ms local optimistic UI updates with 300ms settling debounce & AbortController cancellation for pagination, cart quantity steppers, slide carousels, like bursts, and tri-state sorting (`modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`) |
+| **Low-Bandwidth & Performance** | When required by measured constraints | Optional techniques include adaptive images, server rendering/streaming, data projection, carefully scoped caching, and measured asset budgets; choose from evidence (`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`) |
+| **Optimistic Rapid-Click Batching Engine** | For high-frequency interactions where it fits | Optional optimistic updates, debouncing, and request cancellation for interactions whose semantics allow them; define latency and consistency expectations from measurements (`modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`) |
 | **Existing Project Retrofit Engine** | [Enabled/Disabled] | scoped, dependency-aware retrofit with independent review and evidence-based verification (`modules/EXISTING_PROJECT_RETROFIT_ENGINE.md`) |
 | **Screen-Level Genie Trash Bin Deletion** | [Enabled/Disabled] | Kinetic right-edge bin entrance, screen portal elevation via getBoundingClientRect, 3D vacuum siphon drop, and layout glide re-flow (`design-system/APPLE_GENIE_TRASH_BIN_DELETION_SYSTEM.md`) |
 
 ## 4. Acceptance Criteria & Success Metrics
+
+Replace the illustrative criteria below with criteria for this product. Include authentication, authorization, and tenant isolation only when the product uses accounts, roles, or tenants; do not copy criteria that do not apply.
 - [ ] Users can authenticate via configured auth methods.
 - [ ] Auth pages (`/login`, `/signup`, `/forgot-password`, `/reset-password`) feature ZERO demo credentials or quick-login buttons, and implement full bidirectional navigation ergonomics (Login ⇄ Signup ⇄ Forgot Password).
 - [ ] Strict role-based permissions prevent unauthorized page visits and button actions.
@@ -175,7 +179,9 @@ Compile project-specific rules selected from `design-system/` (visual design) an
 
 ## 🏃 File 4: `/.project/SPRINTS.md` Template
 
-The agent must structure the implementation plan following the **6-Phase Non-Breaking Phased Architecture** defined in [`rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md`](rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md).
+Structure the implementation plan as dependency-aware slices. The six phases below are examples from a full SaaS build; adapt, merge, reorder, omit, or mark individual capabilities `NOT APPLICABLE` using [`rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md`](rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md) and the project requirements.
+
+> **Sprint checklist rule:** The unchecked items below are a menu of examples, not work that every project must accept. Before copying them into a project plan, keep only relevant deliverables, rewrite them for the chosen stack, and remove or mark inapplicable steps. Do not add account, database, React Context, payment, AI, 3D, or named visual features unless the user's product requires them.
 
 > 🛡️ **THE OPEN-CLOSED PHASED BUILD LAW**:  
 > Every phase should preserve verified working behavior and integrate through the project's established interfaces. Modular files are preferred when they improve cohesion and maintainability; do not split code into new files mechanically or refactor unrelated working code.
@@ -183,34 +189,32 @@ The agent must structure the implementation plan following the **6-Phase Non-Bre
 ```markdown
 # Implementation Sprints: [Project Name]
 
-- [ ] **Phase 1: Foundation & Identity Core (Zero-Debt Skeleton)**
+- [ ] **Phase 1: Selected Foundations and Identity (when required)**
   - [ ] Initialize the selected framework/runtime and its native type/config setup.
   - [ ] Configure database connection pool and environment variables template (`.env.example`)
-  - [ ] Scaffold root `/models` and root `/context` directory structure
-  - [ ] Implement minimal robust Auth: User model, password hashing (bcrypt), JWT session cookies, and login/signup handlers with strict Zero-Demo credentials policy and full inter-auth navigation ergonomics
+  - [ ] Add data/state structures appropriate to the selected storage and application architecture
+  - [ ] If accounts are required, integrate the selected identity/session approach and only the required account flows
   - [ ] Mount root navigation shells (Topbar and Sidebar skeleton)
-  - [ ] Verification Gate: User can signup, login, view empty authenticated dashboard, and logout with zero warnings
+  - [ ] Verification Gate: The selected foundation supports the first workflow; include signup/login checks only if accounts are required
 
 - [ ] **Phase 2: Core Domain Purpose & Business Workflows (Functional Minimal Core)**
   - [ ] Define domain models and tenant scoping only when the selected database/product requires them.
-  - [ ] Implement corresponding domain React Contexts in `context/` encapsulating 100% of API calls
-  - [ ] Implement primary REST/Serverless CRUD API routes with strict validation (`POST`, `GET`, `PATCH`, `DELETE`)
+  - [ ] Assign domain API and state ownership using the project's established architecture (React Context is one option)
+  - [ ] Implement required API routes or server actions with relevant validation and authorization
   - [ ] Build functional master data tables and input forms (functional end-to-end before heavy styling)
-  - [ ] Verification Gate: Primary business workflow executes with complete database mutation fidelity
+  - [ ] Verification Gate: Primary workflow reaches the expected persisted state and handles relevant failure paths
 
-- [ ] **Phase 3: Visual Excellence, Design System & Ergonomics**
+- [ ] **Phase 3: User Experience, Design System & Ergonomics (when in scope)**
   - [ ] Implement the selected styling system and design tokens per [`design-system/01_CSS_PROPERTIES_REFERENCE.md`](design-system/01_CSS_PROPERTIES_REFERENCE.md)
-  - [ ] Apply visual effects (Glassmorphism, Frosted Glass, Border Beams, Ambient Mesh) per [`design-system/02_VISUAL_EFFECTS_CATALOGUE.md`](design-system/02_VISUAL_EFFECTS_CATALOGUE.md)
-  - [ ] Scaffold production UI components (Floating Labels, Gated Action Buttons, Feedback Overlays) per [`design-system/03_UI_COMPONENTS_LIBRARY.md`](design-system/03_UI_COMPONENTS_LIBRARY.md) & [`design-system/09_IMPLEMENTATION_RECIPES.md`](design-system/09_IMPLEMENTATION_RECIPES.md)
+  - [ ] Select visual effects and UI patterns only when they suit the product and user tasks; keep accessible semantics and project conventions
   - [ ] Implement card layouts and stacked decks (Fan-Out, 3D Tilt, Bento Grids) per [`design-system/04_CARDS_AND_CARD_STACKS_LIBRARY.md`](design-system/04_CARDS_AND_CARD_STACKS_LIBRARY.md)
   - [ ] Configure keyframes, transitions, and scroll animations per [`design-system/05_ANIMATIONS_CATALOGUE.md`](design-system/05_ANIMATIONS_CATALOGUE.md)
   - [ ] Structure full page sections per [`design-system/06_WEBSITE_SECTIONS_LIBRARY.md`](design-system/06_WEBSITE_SECTIONS_LIBRARY.md) and industry archetypes per [`design-system/07_WEBSITE_DESIGN_PATTERNS.md`](design-system/07_WEBSITE_DESIGN_PATTERNS.md)
-  - [ ] Build resizable `h-dvh` Sidebar, mobile bottom navigation bar with drawer, and dashboard floating glass menu pill
-  - [ ] Enforce mobile responsive standard: zero horizontal overflow (`overflow-x: hidden`) and minimum `44x44px` touch targets
-  - [ ] Verification Gate: Visual review passes on Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px`)
+  - [ ] Select navigation and layout patterns from the product's information architecture and supported devices
+  - [ ] Verification Gate: Review representative supported viewports and relevant keyboard, accessibility, and motion states
 
-- [ ] **Phase 4: Advanced Subsystems Expansion (Modular Plug-ins)**
-  - *(Note: All subsystems built in dedicated new files; zero modification to core domain tables)*
+- [ ] **Phase 4: Additional Product Capabilities (when required)**
+  - *(Choose file boundaries and integration points that fit the existing architecture; avoid universal no-edit rules.)*
   - [ ] Subsystem A: Omni-Chat & Socket.IO (`modules/CHAT_AND_COMMUNICATION_SYSTEM.md`) + Lightweight Concurrency (`modules/CHAT_LIGHTWEIGHT_CONCURRENCY_AND_COMPRESSION.md`)
   - [ ] Subsystem B: Autonomous AI Copilot with Voice Waveforms & Confirmation Gates (`modules/AI_ASSISTANT_AND_COPILOT_SYSTEM.md`)
   - [ ] Subsystem C: Next-Gen CMS Engine & 2D Vector Canvas with Knife Tool (`modules/CMS_ENGINE.md`)
@@ -220,26 +224,23 @@ The agent must structure the implementation plan following the **6-Phase Non-Bre
   - [ ] Subsystem G: Keyboard Shortcuts Engine (`modules/SHORTCUT_KEYS_SYSTEM.md`)
   - [ ] Subsystem H: Three.js 3D Model Architecture, Parts Inspection & Anatomy Engine (`design-system/THREEJS_3D_MODEL_ARCHITECTURE_AND_INSPECTION_SYSTEM.md`)
   - [ ] Subsystem I: 24/7 Autonomous AI Lead Responder, Auto-Guide & Booking/Order Engine (`modules/AUTONOMOUS_AI_LEAD_RESPONDER_AND_BOOKING_SYSTEM.md`)
-  - [ ] Verification Gate: Each modular subsystem functions smoothly and interacts strictly via context hooks
+  - [ ] Verification Gate: Each selected capability has clear ownership, failure behavior, and appropriate interfaces
 
-- [ ] **Phase 5: Sovereign Security, Biometrics & Hardening**
-  - [ ] Enforce granular Role-Based Access Control (`<resource>:<action>`) across UI buttons and API endpoints
-  - [ ] Implement custom AI Face Recognition biometrics (128-d vector embeddings)
+- [ ] **Phase 5: Security Review and Risk Controls**
+  - [ ] Review relevant actors, trust boundaries, sensitive data, input validation, and exposed operations
+  - [ ] Enforce server-side authentication, authorization, and tenant isolation only where those capabilities exist
   - [ ] Implement the selected framework's server-side route protection and session invalidation when auth/protected routes are in scope.
-  - [ ] Implement Developer Payment Safeguard banner for Owner
-  - [ ] Implement standalone interactive Universal 404 Arcade Game page (`app/not-found.tsx`)
-  - [ ] Verification Gate: Penetration tests pass; unauthorized actions blocked with flash toasts
+  - [ ] Add specialized controls only when required by the product's threat model and supported architecture
+  - [ ] Verification Gate: Record risk-relevant findings and evidence; no test or checklist guarantees zero vulnerabilities
 
-- [ ] **Phase 6: Universal Verification, Chaos Testing & Code Review Gate**
-  - [ ] Execute the 7-Tier Universal Verification Lifecycle (`rules/TESTING_AND_VERIFICATION.md`)
-  - [ ] Tier 1: Run configured project-native build and typecheck commands when applicable.
-  - [ ] Tier 2 (Chaos Monkey): Fuzz forms and endpoints with `null`, `undefined`, extreme strings, and multi-clicks
-  - [ ] Tier 3: Verify zero dirty state mutations in database
-  - [ ] Tier 4: Verify state/data access follows the project's established architecture.
-  - [ ] Tier 5: Verify zero leaked backend technical jargon on UI
-  - [ ] Tier 6: Verify relevant visual/motion behavior and responsive viewports.
-  - [ ] Tier 7: Perform Principal Code Review using 8-point inspection checklist
+- [ ] **Phase 6: Risk-Matched Verification and Review**
+  - [ ] Select relevant verification tiers from `rules/TESTING_AND_VERIFICATION.md`; mark others NOT APPLICABLE with a reason.
+  - [ ] Verify configured project-native build/typecheck commands when relevant to the change.
+  - [ ] For relevant input or API changes, check validation, failure behavior, duplicate requests, and access control.
+  - [ ] Verify state/data access follows the project's established architecture.
+  - [ ] For UI changes, review user-facing errors, keyboard/accessibility behavior, motion, and supported viewports.
+  - [ ] Review the diff for security, scope, regressions, and maintainability.
   - [ ] Execute configured, relevant tests/build/typecheck/lint/browser checks and complete the acceptance evidence ledger.
-  - [ ] Verification Gate: Fresh terminal output evidence recorded; final build signed off
+  - [ ] Verification Gate: Record evidence, NOT RUN checks, and unverified surfaces without claiming unrun checks passed
 ```
 

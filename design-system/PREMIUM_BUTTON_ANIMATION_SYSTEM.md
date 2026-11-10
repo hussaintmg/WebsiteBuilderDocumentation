@@ -1,9 +1,13 @@
 # Master Architecture: Premium Button Animation System
 ## Complete Implementation Specification (100 Hover Presets & 100 Task Presets)
 
-> **CORE PRINCIPLE**: Web buttons are the primary bridge between human intent and software execution. Generic CSS animations and boring circular spinners fail to convey the physical reality of software operations.
+> **APPLICABILITY**: This catalogue is an optional set of implementation ideas. It does not require a custom state machine, React Context, a specific motion library, or a task-specific animation on every button. Choose the smallest feedback pattern that serves the real action.
 >
-> This system defines an enterprise-grade, production-quality animation framework supporting **100 Unique Hover Presets** and **100 Unique Task/Action Presets** governed by a **9-State Finite State Machine**, seamless Context API synchronization, and strict visual physics.
+> Truthful success/error status must follow the operation result promptly. Motion may settle after the result only if it does not delay feedback, obscure the state, or block a reasonable next action. Durations, example messages, features, and framework code below are illustrative and must be adapted. Honor reduced motion and provide an equivalent non-animated status.
+
+> **CORE PRINCIPLE**: Button feedback should make the action and its actual state clear. A task-specific animation, simple spinner, text label, progress indicator, or no motion may fit depending on the task.
+>
+> This reference catalogs **100 Hover Presets**, **100 Task/Action Presets**, and one possible finite-state implementation. The catalog and architecture are examples to select and adapt; they do not prescribe a motion framework, state manager, or animation count.
 
 ---
 
@@ -28,7 +32,7 @@ src/components/animations/
 
 ## 🔄 2. The 10-State Lifecycle State Machine (Including Rate-Limited Lockout)
 
-Every task button operates on a deterministic finite state machine with 10 recognized phases, including an automated **`rate-limited`** lockout state that blocks network calls and renders live countdown timers:
+If a task benefits from explicit states, a finite state machine is one option. The following example includes a `rate-limited` state for products that have a real cooldown:
 
 ```mermaid
 stateDiagram-v2
@@ -49,16 +53,15 @@ stateDiagram-v2
         StepPhase1 --> StepPhase2: Chunk / Stage 2
     }
     
-    Loading --> Success: API Resolved (HTTP 200/201)
+    Loading --> Success: Application confirms operation success
     Processing --> Success: Pipeline Completed
     Loading --> Error: API Rejected (HTTP 4xx/5xx/Network)
     Loading --> RateLimited: API Returns HTTP 429 / Client Cooldown
     Processing --> Error: Pipeline Failed
     Loading --> Cancelled: User aborts via Cancel button
     
-    Success --> ToastHandshake: Animation completes (T_cycle)
-    ToastHandshake --> Reset: Toast fired & morph settled
-    Error --> Reset: Error toast fired & delay elapsed
+    Success --> Reset: Show confirmed result promptly; motion may settle independently
+    Error --> Reset: Show failure promptly; keep retry path clear
     Cancelled --> Reset: Graceful reversal
     Reset --> Idle: Clean return to interactive state
     
@@ -69,17 +72,17 @@ stateDiagram-v2
 1. **`idle`**: Resting state with brand typography, subtle border, optional resting icon, and ambient glow.
 2. **`hover`**: Interactive preview state on desktop pointer entry. Suppressed on touch screens.
 3. **`pressed`**: Tactile feedback upon mouse down or keyboard press (`scale: 0.97`, inset elevation).
-4. **`loading`**: Action has been dispatched to the backend. Task-specific animation loops seamlessly while network is pending. Button is locked (`pointer-events-none`).
+4. **`loading`**: Action has been dispatched to the backend. A suitable progress indicator may show while work is pending. Disable repeat actions only when the operation's semantics require it.
 5. **`processing`**: For multi-step tasks (e.g. S3 upload chunking, AI token streaming, PDF Puppeteer compile). Shows authentic progress indicators without fake progress timers.
-6. **`success`**: Terminal state upon API confirmation. Completes the ongoing animation cycle, morphs into a verified badge/checkmark, and triggers the deferred success toast.
-7. **`error`**: Terminal state upon API rejection. Vibrates with a 3-stage horizontal shake, displays an error alert icon, triggers the error toast, and preserves all user form inputs intact.
+6. **`success`**: Terminal state upon API confirmation. Show the confirmed outcome promptly; optional motion may accompany it but must not gate status.
+7. **`error`**: Terminal state upon API rejection. Preserve user input when appropriate, explain the failure, and offer a useful recovery path. Optional visual emphasis must respect reduced motion.
 8. **`cancelled`**: For abortable operations (e.g. file upload cancellation). Reverses visual motion gracefully without falsely reporting a save or success.
 9. **`reset`**: Smooth 200ms spring return to `idle`, unlocking the button for subsequent actions.
-10. **`rate-limited`**: Triggered when client or server imposes a temporary cooldown (e.g. HTTP 429 `Retry-After`, 60s OTP resend, login lockout).
+10. **`rate-limited`**: Use when a client or server actually imposes a temporary cooldown (e.g. HTTP 429 `Retry-After`; a 60-second OTP resend is only an example).
    - **Yellow/Amber Visuals**: Morph into a warning state (`bg-amber-500/15 border-amber-500/40 text-amber-500 dark:text-amber-400 shadow-glow-amber`).
-   - **Live In-Button Timer**: Replaces button label with a ticking countdown: `Try again in {cooldown}s`.
-   - **Pre-Flight Block**: Interaction is disabled (`cursor-not-allowed`); clicking strictly **blocks all API requests** before network transmission.
-   - **Animated Bottom Tooltip Popup**: Clicking or tapping displays a spring-animated bottom tooltip with the live ticking seconds, auto-fading after **2 seconds**.
+   - Communicate a server-provided or otherwise valid retry time clearly. Client feedback does not replace server-side throttling.
+   - Disable or defer another action only when the product's rate-limit semantics require it; a UI block alone is not a security control.
+   - A countdown or tooltip is optional and must remain usable without motion.
 
 ---
 
@@ -195,9 +198,9 @@ export interface AnimatedButtonProps {
   size?: ButtonSize;
   hoverAnimation?: HoverAnimationId;
   taskAnimation?: TaskAnimationId;
-  onAction?: () => Promise<any>;
-  onSuccessToast?: (data: any) => void;
-  onErrorToast?: (error: any) => void;
+  onAction?: () => Promise<unknown>;
+  onSuccessToast?: (data: unknown) => void;
+  onErrorToast?: (error: unknown) => void;
   disabled?: boolean;
   className?: string;
   cycleDuration?: number;
@@ -273,7 +276,6 @@ export const AnimatedButton: React.FC<AnimatedButtonProps> = ({
 
   // Synchronize task operations via universal hook
   const { status, isLoading, execute } = useTaskAnimationSync({
-    cycleDuration,
     onSuccessToast,
     onErrorToast,
   });
@@ -291,7 +293,7 @@ export const AnimatedButton: React.FC<AnimatedButtonProps> = ({
     e.preventDefault();
     if (disabled || isLoading || !onAction) return;
     setInternalState('pressed');
-    await execute(onAction());
+    await execute(onAction);
   };
 
   // Dimensions & variant classes
@@ -722,18 +724,18 @@ sequenceDiagram
 
 ---
 
-## 🍞 7. Toast & Modal Coordination Timing Matrix
+## 🍞 7. Outcome and Motion Coordination Examples
 
-Toasts must never appear at arbitrary times. This matrix establishes the exact trigger contract across operations:
+This matrix gives example coordination choices. The operation result controls truth and notification timing; do not delay status to finish decorative motion.
 
 | Action Category | API Handshake | Modal Behavior | Dustbin / Canvas Phase | Toast Trigger Point |
 |---|---|---|---|---|
-| **Form Submit / Update** | Context Method resolves | Closes modal | None | After button morph finishes (400ms) |
+| **Form Submit / Update** | Application confirms success | Closes modal when appropriate | None | Promptly after confirmation |
 | **Row / Card Delete** | Context `deleteProgram()` | Closes modal | Dustbin emerges & folds item | **Immediately after API resolves, before dustbin enters** |
 | **Bulk Delete** | Context `bulkDelete()` | Closes modal | Multi-item group flight | **Immediately after API resolves, before dustbin enters** |
 | **PDF Download** | Browser blob initiated | Stays open | Blueprint laser scan | After file stream starts |
-| **Email / WhatsApp** | SES / Meta API confirms | Closes drawer | Jet / Bubble trajectory | After takeoff vector completes |
-| **Checkout / Payment** | Stripe 3D Secure passes | Closes drawer | Chip reader soundwave | After approved LED flashes |
+| **Email / WhatsApp** | Provider confirms or accepts the dispatch | Closes drawer when appropriate | Optional Jet / Bubble trajectory | Promptly, with wording matched to the actual provider state |
+| **Checkout / Payment** | Application confirms the payment outcome | Closes drawer when appropriate | Optional chip-reader motif | Promptly after confirmation; follow payment state semantics |
 | **API Failure / Error** | HTTP error response | Remains open | Suppressed completely | **Immediately upon error detection** |
 
 ---
@@ -780,7 +782,7 @@ flowchart TD
 
     CheckFlag -- "ON (true)" --> RichMode[Full Motion Engine Active]
     RichMode --> MountVectors[Mount Task Vectors & 3D Shaders]
-    RichMode --> LoopSync[Enforce 1000ms Minimum Cycle Law]
+    RichMode --> LoopSync[Optional pending motion; API result controls status]
     RichMode --> DustbinActive[Enable 3D Fabric Fold & Canvas Dustbin]
 
     CheckFlag -- "OFF (false)" --> InstantMode[Instant Fallback Mode Active]
@@ -837,24 +839,24 @@ When `animationsEnabled === false`:
    - In-Flight / Loading: `activeLabel || "Processing..."`
    - Success: `successLabel || "Success"`
    - Error: `errorLabel || "Failed"`
-3. **Loop Synchronization Law**: Minimum cycle duration is bypassed (`cycleDuration = 0ms`), settling as soon as the API promise resolves.
+3. **Outcome timing**: Loading ends and the real result is shown as soon as the API promise resolves; optional motion cannot delay the result.
 4. **Toast Notification Handshake**: Success and error toasts fire immediately upon promise resolution without waiting for animation completion.
 
 ---
 
-## 🔒 11. Master Verification Checklist
+## 🔒 11. Optional Review Prompts
 
-Before approving any UI button implementation, audit against these 10 non-negotiable checks:
+Use the relevant questions from this list when the product uses this pattern; it is not a universal approval gate:
 1. [ ] **Preset Integrity**: Is the button using an authentic preset from the 100 Hover or 100 Task catalog rather than an unverified custom class?
-2. [ ] **Zero Boring Spinners**: Is all generic spinning circle loading eliminated in favor of task-specific vectors?
+2. [ ] **Status Fit**: Does the selected progress/status pattern suit the action and its expected duration?
 3. [ ] **10-State Compliance**: Does the button handle its active states (including `rate-limited`) without layout shifts or text overflow?
-4. [ ] **Single Source of Truth**: Is the button bound directly to its Context API method, avoiding local state duplication?
-5. [ ] **Toast Synchronization**: Does the toast notification trigger according to the exact timing contract in Section 7?
-6. [ ] **Mac-Like Delete Sequence**: Do row/card deletions follow the strict Modal -> Toast -> Dustbin -> Fabric Fold sequence when animations are enabled?
+4. [ ] **State Ownership**: Does the action use the application's established data/state ownership?
+5. [ ] **Outcome Timing**: Does status reflect the real API result promptly, independently of decorative motion?
+6. [ ] **Destructive Action**: Is deletion authorized and confirmed where appropriate, and shown as complete only after the operation succeeds?
 7. [ ] **Bulk Group Flight**: When multiple items are deleted, do they fly together into the dustbin simultaneously?
-8. [ ] **Feature Flag Fallback Audit**: When `feature:animations` is toggled OFF, does the button gracefully transition into clean, instant text swaps with zero vector lag or console warnings?
+8. [ ] **Fallback**: Is the action understandable and operable when motion is disabled or unavailable?
 9. [ ] **Accessibility & Touch**: Does the button behave properly with keyboard navigation, screen readers, and touch screens?
-10. [ ] **Rate-Limited Pre-Flight Protection**: When an action is rate-limited, does the button turn yellow/amber, display ticking seconds, block API requests completely, and show the animated bottom tooltip for 2 seconds upon click?
+10. [ ] **Rate Limit**: When a real cooldown applies, is its duration and retry availability communicated accurately without creating a lockout denial-of-service risk?
 
 ---
 

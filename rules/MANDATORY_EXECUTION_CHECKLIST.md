@@ -22,6 +22,7 @@ Apply [../EXECUTION_CONTRACT.md](../EXECUTION_CONTRACT.md) first. This checklist
 - [ ] Trace data flows, existing models, context providers, and API routes.
 - [ ] Determine module boundaries and identify downstream dependencies to prevent breaking changes.
 - [ ] Verify root-level directory layout (Root `/app` standard vs legacy `src/`).
+- [ ] Assess trust boundaries, untrusted inputs, sensitive data and exposed operations; identify applicable security checks even when the product has no authentication.
 
 ### 3. Implementation Planning
 - [ ] Formulate a detailed, phased implementation plan (`/.project/PLAN.md` or scoped task checklist).
@@ -66,6 +67,7 @@ Apply [../EXECUTION_CONTRACT.md](../EXECUTION_CONTRACT.md) first. This checklist
 
 ### 10. Final Verification & Evidence Ledger
 - [ ] Map every required acceptance criterion to an actual command, browser check or other relevant evidence.
+- [ ] Record applicable security boundaries and controls reviewed, plus any risks that remain unverified; do not claim a zero-vulnerability result.
 - [ ] Record PASS, FAIL, NOT CONFIGURED, NOT RUN, BLOCKED or NOT APPLICABLE with a reason.
 - [ ] Re-run checks after fixes and confirm they match the current diff.
 - [ ] Document remaining risks and unverified items in the final response.

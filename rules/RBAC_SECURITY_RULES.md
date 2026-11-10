@@ -1,6 +1,8 @@
 # Role-Based Access Control (RBAC) & Security Rules
 
-> **PURPOSE**: Establishes strict security hierarchy, dual-protection boundaries between Developer and Owner, and enforces granular action-level (button & API) permissions across all pages.
+> **PURPOSE**: Provides an example role model and action-level authorization patterns for products that actually need accounts, roles, or multiple tenants. It is not a default role hierarchy for every website.
+
+> **Applicability:** Start with the [Engineering Excellence Playbook](../modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md) and assess the real product boundary. Choose roles and permissions from product responsibilities. A UI permission gate only improves presentation; the trusted server must enforce access for protected operations. Do not grant access to system secrets merely as a fallback for a missing role.
 
 ---
 
@@ -10,7 +12,7 @@ A common vulnerability in SaaS and client applications is ambiguous role boundar
 
 ```
                        ┌────────────────────────────────────────┐
-                       │          SYSTEM ARCHITECTURE           │
+                       │        EXAMPLE ROLE SEPARATION         │
                        └───────────────────┬────────────────────┘
                                            │
                 ┌──────────────────────────┴──────────────────────────┐
@@ -35,7 +37,7 @@ A common vulnerability in SaaS and client applications is ambiguous role boundar
 2. **Infrastructure Isolation & System Settings Delegation**:
    - By default, Developer manages infrastructure and System Settings (SMTP, WhatsApp, Storage, AI keys, Feature Flags).
    - The Developer can explicitly delegate System Settings to the Owner via configuration.
-   - **Mandatory Fallback (No Developer Role)**: If no Developer role exists in the application, System Settings is **ALWAYS granted to the Owner / Main User role** to ensure critical credentials and integrations remain fully accessible.
+   - **Fallback policy (when applicable)**: If a product has no separate Developer role, explicitly assign infrastructure settings to an authorized operator. Scope secrets and privileged operations separately; do not automatically expose every system credential to an Owner or Main User role.
 3. **Owner Business Safeguards**: The Owner cannot view Developer system logs or tamper with developer licensing / safeguard modules.
 
 ---
@@ -45,7 +47,7 @@ A common vulnerability in SaaS and client applications is ambiguous role boundar
 | Role | Scope | Default Permissions | Protected From Demotion By |
 | :--- | :--- | :--- | :--- |
 | **Developer** | Entire Platform / Multi-Tenant | System config, Tenant registration, Health logs, System Settings, Feature Flags | System Level |
-| **Owner** | Specific Company / Tenant | Full business access, Billing, Staff management, Normal Settings *(+ System Settings if delegated or if no Dev)* | Developer & Staff |
+| **Owner** | Specific Company / Tenant | Full business access, Billing, Staff management, Normal Settings *(system settings only through explicit, scoped delegation)* | Developer & Staff |
 | **Admin** | Specific Company / Tenant | Daily management, Staff assignments, Inventory, Normal Settings | Staff |
 | **Staff / Employee**| Assigned Tasks | Order processing, Customer support, Status updates, Personal Settings | Admins |
 | **Customer** | Own Account Only | Place orders, View own profile & invoices, Personal Profile Settings | Everyone |
@@ -191,36 +193,18 @@ def delete_order(order_id: str, user = Depends(require_permission("orders:delete
 
 ---
 
-## 🛡️ 5. Authentication Security, Anti-Enumeration & Rate Limiting Guardrails
+## 🛡️ 5. Authentication Security, Anti-Enumeration & Abuse Controls
 
 Cross-referenced with [`modules/AUTH_AND_FACELOCK.md`](../modules/AUTH_AND_FACELOCK.md).
 
 ### 5.1 Strict Anti-Enumeration Principle
-Under no circumstances should the backend or frontend leak whether an account exists:
-- **Login API**: NEVER respond with `"Email not found"` or `"Incorrect password"`. Always respond with a generic HTTP 401: `"Invalid email or password"`.
-- **Signup Flow**: NEVER respond with `"Email already exists"`. Both existing and non-existing emails receive an OTP via email. Only after OTP verification is the user routed to either password setup (new user) or the login page (existing user).
+For account lookup, login, recovery, or registration flows where account enumeration creates a product risk, use responses that do not reveal whether the account exists through the message, status, response shape, or an easy-to-measure timing difference. A generic login response such as `"Invalid email or password"` is one established pattern. The signup and OTP workflow is product-specific; do not require sending an OTP to every address as a universal rule.
 
-### 5.2 Timing Attack Defense: Bcrypt Constant-Time Dummy Hash
-To prevent attackers from distinguishing valid emails from invalid emails through response latency:
-- When a requested email is NOT found in the database, the backend **MUST execute a real `bcrypt.checkpw()` against a pre-computed dummy hash** before raising HTTP 401.
-- This guarantees identical computation time (~80-120ms) across all login attempts.
-
-```python
-# app/core/security.py
-import bcrypt
-
-DUMMY_BCRYPT_HASH = b"$2b$12$e8uq0wNq1X3Z.z7uR6Cg2.1vG4yJ9nO5zB2c8X0mR3pL9kW1qD2uS"
-
-def verify_password_safe(plain_password: str, hashed_password: str | None) -> bool:
-    if not hashed_password:
-        # Run dummy check to keep response time constant
-        bcrypt.checkpw(plain_password.encode("utf-8"), DUMMY_BCRYPT_HASH)
-        return False
-    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
-```
+### 5.2 Response timing and automated abuse
+Generic responses reduce direct account-disclosure signals, but they do not guarantee identical timing or prevent every side channel. Use the selected authentication provider's documented protections; add suitable constant-work behavior only when the implementation and threat model justify it. Measure differences in the target environment, avoid hard-coded dummy credentials or hashes, and do not claim exact equal response time. Add risk-based throttling and monitoring that avoid creating an easy permanent account-lockout denial of service.
 
 ### 5.3 Dynamic Environment-Driven Rate Limiting
-All authentication routes (login, signup, OTP verify, password reset) must enforce strict IP and user-based rate limits defined via environment variables:
+When authentication or public submissions exist, consider configurable throttling and abuse detection for the exposed operations. Select limits from product volume, threat model, provider capability, user impact, and deployment topology; the following names and values are examples, not universal thresholds:
 
 ```env
 # .env.example
@@ -229,15 +213,18 @@ RATE_LIMIT_SIGNUP_PER_MIN=5
 RATE_LIMIT_OTP_VERIFY_PER_MIN=5
 RATE_LIMIT_GLOBAL_PER_MIN=60
 ```
-- Requests exceeding thresholds MUST return HTTP 429 Too Many Requests with a `Retry-After` header.
+- Return a suitable throttling response, such as HTTP 429 with `Retry-After`, when it is safe and supported by the application's contract.
 
-### 5.4 Strong Password Policy Standard
-All passwords must satisfy 5 mandatory criteria:
-1. Minimum 8-12 characters.
-2. At least 1 Uppercase letter (`[A-Z]`).
-3. At least 1 Lowercase letter (`[a-z]`).
-4. At least 1 Numeric digit (`[0-9]`).
-5. At least 1 Special symbol (`[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]`).
+### 5.4 Password policy when the product accepts passwords
+Do not require mixtures of uppercase, lowercase, numbers, and symbols as a universal security rule. Follow the applicable compliance and assurance baseline. NIST SP 800-63B Revision 4 requires a minimum length of 15 characters for single-factor passwords and permits a minimum of 8 when the password is used only as part of multi-factor authentication; for covered verifiers it recommends allowing maximum lengths of at least 64 characters and prohibits other composition rules. OWASP likewise advises against composition rules.
+
+- Permit long passphrases, spaces, and broad character sets; avoid silent truncation. When applying the NIST SP 800-63B baseline, allow a maximum length of at least 64 characters; choose any higher cap and request-body limit from implementation constraints.
+- Check a new password against a list of commonly used, expected, or compromised values, with clear guidance when it is rejected.
+- Avoid arbitrary periodic password changes; require a change when evidence of compromise or the applicable policy warrants it.
+- Store passwords only with an established adaptive password-hashing library and parameters maintained for the chosen stack. Never store or log plaintext passwords.
+- Use MFA, passkeys, recovery, session controls, throttling, and risk checks when they fit the product and assurance need.
+
+References: [NIST SP 800-63B Revision 4](https://pages.nist.gov/800-63-4/sp800-63b.html), [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), and [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 
 ---
 
@@ -290,9 +277,9 @@ When a staff member brings or onboards a client/customer into the company:
 2. **Action Buttons**: If an action button (Delete, Edit, Create, Export PDF, WhatsApp) is disallowed for a role or record, `<ActionGuard />` returns `null`.
    - **Strict Ban**: Disallowed buttons must **never** be rendered disabled, greyed-out, or visually hidden with CSS opacity. If an action is forbidden, it does not exist in the DOM.
 
-### 7.3 Task-Synchronized Save Animation
-- Saving permissions triggers the **`save_vault_lock`** task animation preset.
-- Follows the **Minimum Cycle & Loop Synchronization Law**: guarantees a full 1000ms cyber-vault tumbler lock motion, smooth looping during network latency, flawless transition to a checkmark shield, and triggers success toast notifications strictly *after* motion completion.
+### 7.3 Permission-Save Feedback
+- A task-specific animation such as `save_vault_lock` is optional; use it only if it fits the product's visual language and improves feedback.
+- Show success only after the server confirms the permission update. Motion must not delay the result, block further interaction unnecessarily, or serve as the only status signal. Respect reduced-motion preferences and expose status accessibly.
 
 
 

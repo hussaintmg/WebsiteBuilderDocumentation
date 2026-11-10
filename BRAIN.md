@@ -60,6 +60,8 @@
 - [modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md](#file-modules-multi-storage-polymorphic-media-engine-md)
 - [modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md](#file-modules-payment-idempotency-and-reconciliation-engine-md)
 - [modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md](#file-modules-backend-scaling-and-resilience-architecture-md)
+- [modules/SEARCH_AND_SEO_SYSTEM.md](#file-modules-search-and-seo-system-md)
+- [modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md](#file-modules-engineering-excellence-playbook-md)
 - [modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md](#file-modules-advanced-system-designs-and-high-scale-patterns-md)
 - [modules/AUTH_AND_FACELOCK.md](#file-modules-auth-and-facelock-md)
 - [modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md](#file-modules-route-proxy-and-protection-system-md)
@@ -117,11 +119,14 @@ For every request, define:
 - User-visible outcome.
 - Functional behavior and edge cases.
 - Affected routes/components/API/data/permissions.
+- Security review scope: relevant trust boundaries, untrusted inputs, sensitive data, exposed operations and applicable controls, whether or not authentication exists.
 - Required and dependency-required changes.
 - Out-of-scope areas.
 - Acceptance tests and rollback concerns.
 
 Broad inspection does not authorize broad unrelated modification. Keep the existing design language unless a redesign is requested.
+
+Security review applies to every task. Assess validation, output handling, authorization and tenant isolation when present, secrets, data exposure and abuse controls as relevant to the discovered product. Implement only controls the product needs; do not introduce authentication or security infrastructure by default. Never treat client-side hiding as authorization or promise zero vulnerabilities.
 
 ## 3. Architecture selection
 The repository is the source of truth. Do not force:
@@ -207,6 +212,7 @@ This contract has precedence over older examples, score gates, and stack-specifi
 3. Inspect broadly to understand impact, but change only the requested outcome and necessary connected work.
 4. Preserve existing architecture, naming, conventions, working behavior and useful documentation unless a documented reason and migration plan justify a change.
 5. Ask a concise clarification only when a decision materially changes architecture, security, cost, user-visible behavior or irreversible data operations. Otherwise choose the least disruptive evidence-based default and state it.
+6. Assess security on every task by identifying relevant trust boundaries, untrusted inputs, sensitive data and exposed operations. Apply the controls the product needs; authentication, RBAC and extra security infrastructure are conditional. Never treat client-side hiding as authorization or claim that a checklist proves zero vulnerabilities.
 
 ### C. Plan and implement in safe phases
 1. Establish a baseline: current git status/diff, existing tests, build state and known failures. Never overwrite user changes.
@@ -311,7 +317,7 @@ Choose your workflow based on the current workspace state:
 │ WORKFLOW B: RETROFIT ENGINE      │     │ WORKFLOW A: GREENFIELD BUILD │
 │ 1. Run audit-engine.js baseline  │     │ 1. Rule Zero: Discovery Qs   │
 │ 2. Read RETROFIT_ENGINE.md       │     │ 2. Generate /.project/PLAN   │
-│ 3. Upgrade UI, Motion, Security  │     │ 3. Scaffold Root /app & DB   │
+│ 3. Implement requested changes   │     │ 3. Choose foundations & scope │
 │ 4. Implement scoped changes and verify each acceptance criterion with evidence       │     │ 4. Phased Sprints Execution  │
 └──────────────────────────────────┘     └──────────────────────────────┘
 ```
@@ -374,9 +380,10 @@ Before designing or implementing any subsystem, the agent **MUST read the canoni
 
 | Domain | Capability | Canonical Framework Specification |
 | :--- | :--- | :--- |
+| **Engineering Excellence** | End-to-end workflow and skills map for security, UX, architecture, clean code, performance, planning, and review | [`modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md`](./modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md) |
 | **Retrofit** | Existing Website Modernization & evidence-based acceptance criteria Audit Protocol | [`modules/EXISTING_PROJECT_RETROFIT_ENGINE.md`](./modules/EXISTING_PROJECT_RETROFIT_ENGINE.md) |
 | **Interactive UI** | Optimistic Rapid-Click Batching (Pagination, Steppers, Slides, Likes) | [`modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`](./modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md) |
-| **Performance** | Low-Bandwidth 2G/3G & 5-Pillar Speed (BlurHash LQIP, RSC, SWR) | [`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`](./modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md) |
+| **Performance** | Optional low-bandwidth techniques, selected and measured for the target workload | [`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`](./modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md) |
 | **Storage** | Multi-Storage Polymorphic & Vercel Free Bypass (Presigned, 2MB GridFS) | [`modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md`](./modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md) |
 | **Fintech** | Idempotency, Mutex & Timeout Reconciliation (Inquire-Before-Charge) | [`modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md`](./modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md) |
 | **Scaling** | BullMQ 30s Heartbeat Lease & Two-Tier L1/L2 Redis Cache | [`modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md`](./modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md) |
@@ -384,6 +391,7 @@ Before designing or implementing any subsystem, the agent **MUST read the canoni
 | **Orders** | Dual-View Master Table & 1-by-1 Slide Review Carousel | [`modules/ORDER_SLIDE_WORKFLOW.md`](./modules/ORDER_SLIDE_WORKFLOW.md) |
 | **Data Tables** | Marquee Box Drag Select, Tri-State Sorting & Smart Pagination | [`modules/DATA_TABLE_AND_CARDS_SYSTEM.md`](./modules/DATA_TABLE_AND_CARDS_SYSTEM.md) |
 | **CMS** | Monaco/WYSIWYG, Dynamic PDF Canvas, Email Builder & Visual Studio | [`modules/CMS_ENGINE.md`](./modules/CMS_ENGINE.md) |
+| **Search & SEO** | Public SEO vs internal search; conditional autocomplete and Boolean query grammar | [`modules/SEARCH_AND_SEO_SYSTEM.md`](./modules/SEARCH_AND_SEO_SYSTEM.md) |
 | **Auth** | Biometric AI Face Models (128-d Vector Embeddings) & Multi-Account | [`modules/AUTH_AND_FACELOCK.md`](./modules/AUTH_AND_FACELOCK.md) |
 | **Settings** | Dual-Tier (Normal & System) Settings Hub & Live Ping Tests | [`modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md`](./modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md) |
 | **Route Proxy** | Edge Middleware, Interception Toasts & Session Cache Invalidation | [`modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md`](./modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md) |
@@ -409,7 +417,7 @@ Before designing or implementing any subsystem, the agent **MUST read the canoni
 
 1. **Preserve the existing project**: trace imports, consumers, models and routes before changing shared code. Keep unrelated working behavior intact.
 2. **Architecture is evidence-driven**: root `/app`, MongoDB, Tailwind, React Context, middleware, Framer Motion and named packages are used only when the project actually uses them or the user requests them.
-3. **Security is server-enforced**: enforce authorization, tenant isolation, validation and secrets handling at trusted server boundaries. Client-side hiding is not authorization.
+3. **Security review is universal; controls are contextual**: assess relevant trust boundaries, input/output handling, secrets, data exposure and abuse risks on every project. Enforce authorization and tenant isolation at trusted boundaries when those concepts exist. Do not add auth or infrastructure without need, and never promise zero vulnerabilities.
 4. **Data consistency matters**: use transactions, idempotency, concurrency controls and migration/rollback strategies when the domain requires them.
 5. **Design patterns are optional references**: dark mode, glass surfaces, floating labels, mobile navigation patterns, Genie deletion and task-specific button animations are selected according to the existing product design and user request. Do not add every catalogue item to every project.
 6. **Motion must match the task**: use [Animation QA](./quality/ANIMATION_QA.md) for meaningful motion changes. Include full choreography, interruption, failure, reduced-motion and final data-state behavior.
@@ -697,7 +705,12 @@ Read [../../EXECUTION_CONTRACT.md](../EXECUTION_CONTRACT.md) before applying the
 - Missing tests/build/typecheck are NOT CONFIGURED or NOT VERIFIED, never a pass.
 - Inspect widely; change only requested outcomes and necessary dependencies.
 
-## 1. The 10 Ironclad Engine Laws
+## 1. Cross-Cutting Security Rule and 10 Ironclad Engine Laws
+
+### Law 0: Review Security on Every Project
+- For every task, identify the relevant trust boundaries, untrusted inputs, sensitive data, exposed operations and applicable security controls—even when the site has no login system.
+- Apply only controls that fit the real product and stack. Authentication, RBAC, rate limiting and extra infrastructure are conditional features, not universal additions.
+- Enforce access decisions at trusted server boundaries; a hidden UI control is not authorization. Report unverified risks plainly. No checklist or scan can guarantee zero vulnerabilities.
 
 ### Law 1: Rule Zero (Plan First, Code Second)
 Never start writing production code until a structured implementation plan (`/.project/PLAN.md` or task plan) is created and aligned with the user.
@@ -793,6 +806,7 @@ Apply [../EXECUTION_CONTRACT.md](../EXECUTION_CONTRACT.md) first. This checklist
 - [ ] Trace data flows, existing models, context providers, and API routes.
 - [ ] Determine module boundaries and identify downstream dependencies to prevent breaking changes.
 - [ ] Verify root-level directory layout (Root `/app` standard vs legacy `src/`).
+- [ ] Assess trust boundaries, untrusted inputs, sensitive data and exposed operations; identify applicable security checks even when the product has no authentication.
 
 ### 3. Implementation Planning
 - [ ] Formulate a detailed, phased implementation plan (`/.project/PLAN.md` or scoped task checklist).
@@ -837,6 +851,7 @@ Apply [../EXECUTION_CONTRACT.md](../EXECUTION_CONTRACT.md) first. This checklist
 
 ### 10. Final Verification & Evidence Ledger
 - [ ] Map every required acceptance criterion to an actual command, browser check or other relevant evidence.
+- [ ] Record applicable security boundaries and controls reviewed, plus any risks that remain unverified; do not claim a zero-vulnerability result.
 - [ ] Record PASS, FAIL, NOT CONFIGURED, NOT RUN, BLOCKED or NOT APPLICABLE with a reason.
 - [ ] Re-run checks after fixes and confirm they match the current diff.
 - [ ] Document remaining risks and unverified items in the final response.
@@ -1032,19 +1047,21 @@ Before finishing any task, run through this checklist:
 **Related Documents:**
 - [`MAIN_AGENT_DIRECTIVE.md`](../MAIN_AGENT_DIRECTIVE.md) (Master Autonomous Execution Directive)
 - [`PLAN_BUILDER.md`](../PLAN_BUILDER.md) (Project Scaffolding & Sprint Planning Specification)
-- [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md) (The 7-Tier Universal Verification Lifecycle)
+- [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md) (Risk-matched verification examples)
 - [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md) (Root Models & Contexts Single Source of Truth)
 - [`rules/RBAC_SECURITY_RULES.md`](./RBAC_SECURITY_RULES.md) (Sovereign Role-Based Access Control)
+
+> **Applicability:** This is a planning and review reference, not a required architecture. The six phases and the subsystem recipes below are candidate prompts. Select, combine, reorder, or omit them from the user's outcomes and the repository's real stack. Authentication, MongoDB, React Context, biometrics, multi-tenancy, CMS, payments, animations, and named navigation patterns apply only when the product requires them. Assess security on every task, but choose controls from actual trust boundaries. Follow the [Engineering Excellence Playbook](../modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md) and [Execution Contract](../EXECUTION_CONTRACT.md) when a legacy example conflicts.
 
 ---
 
 ## 📑 Table of Contents
 1. [The Principal Engineer Mindset & Cognitive Decision Framework](#1-the-principal-engineer-mindset--cognitive-decision-framework)
 2. [Line-by-Line Foresight & Future-Proofing Architecture](#2-line-by-line-foresight--future-proofing-architecture)
-3. [The Non-Breaking Phased Execution Law (Open-Closed Architectural Phasing)](#3-the-non-breaking-phased-execution-law)
-4. [The 6-Phase Master Development Sequence](#4-the-6-phase-master-development-sequence)
+3. [Incremental Change Principle](#3-incremental-change-principle)
+4. [The Six-Phase Example Development Sequence](#4-the-six-phase-example-development-sequence)
 5. [Expert Problem-Solving Methodology (Root Cause vs Symptom)](#5-expert-problem-solving-methodology)
-6. [The Principal Code Review Protocol](#6-the-principal-code-review-protocol)
+6. [A Risk-Matched Code Review Checklist](#6-a-risk-matched-code-review-checklist)
 7. [Summary of Exported Rules, Invariants & Anti-Patterns](#7-summary-of-exported-rules-invariants--anti-patterns)
 
 ---
@@ -1064,7 +1081,7 @@ Building an enterprise-scale software application is not merely about making fea
 │ NOVICE / QUICK-FIX MINDSET            │ PRINCIPAL / ARCHITECT MINDSET                  │
 ├───────────────────────────────────────┼────────────────────────────────────────────────┤
 │ • Writes code immediately             │ • Models data flow & boundaries first          │
-│ • Tight coupling & inline API calls   │ • Encapsulates in single-source Contexts       │
+│ • Tight coupling & inline API calls   │ • Uses suitable, explicit ownership boundaries│
 │ • Patches symptoms with quick `if`s   │ • Diagnoses & fixes fundamental root cause     │
 │ • Hacks existing working files        │ • Extends via new modular files (OCP)          │
 │ • Assumes happy-path data arrives     │ • Defensive null-safety & adversarial fuzzing  │
@@ -1073,9 +1090,9 @@ Building an enterprise-scale software application is not merely about making fea
 ```
 
 ### Core Invariants of the Expert Mindset
-1. **The Inversion Principle**: Always invert the problem. Before planning how a feature succeeds, plan how it could fail: network timeouts, malformed payloads, race conditions, expired session tokens, and out-of-order responses. Build the defense first.
-2. **The Self-Containment Law**: Every subsystem (Chat, CMS, AI Copilot, Blogs, Enquiries) must exist as a sovereign, self-contained unit. It communicates strictly through typed interfaces and domain contexts. It can be turned off via a feature flag without causing a single compile error or broken link elsewhere in the codebase.
-3. **Zero Emotional Attachment to Code**: The best code is often the code you didn't have to write. Eliminate unnecessary abstractions. Do not invent complex custom state machines when a clean, standard primitive suffices.
+1. **Consider failure paths**: Before implementing behavior, consider relevant failures such as timeouts, malformed payloads, race conditions, expired sessions, and out-of-order responses. Add defenses proportionate to the feature's risks.
+2. **Choose clear boundaries**: Give subsystems explicit interfaces and ownership where that reduces coupling or makes access, replacement, and testing clearer. Separate files, domain contexts, and feature flags are options when they fit the existing stack; they are not mandatory for every feature.
+3. **Avoid unnecessary complexity**: Prefer a standard primitive when it meets the requirement. Add abstractions or custom state machines only when they solve a concrete problem.
 
 ---
 
@@ -1112,11 +1129,10 @@ Every single line of code committed to the repository is either an **asset** or 
 
 ---
 
-## 3. The Non-Breaking Phased Execution Law
+## 3. Incremental Change Principle
 
-### The Master Mandate:
-> 🛡️ **THE OPEN-CLOSED PHASED BUILD LAW**:  
-> **"Every subsequent phase must build upon previous phases without breaking them. Existing working code should only be enhanced, never dismantled. All major new features and subsystems MUST reside in dedicated, newly created files that integrate cleanly through established interfaces."**
+### Incremental Change Principle
+> Prefer changes that preserve working behavior and make regressions visible. Extend or refactor existing files when that is the clearest safe design; use dedicated modules when a real boundary benefits from them. No phase or file-layout rule can prohibit a necessary, reviewed migration or fix.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
@@ -1125,74 +1141,70 @@ Every single line of code committed to the repository is either an **asset** or 
 │ PHASE 1: FOUNDATION & AUTH    ───────► Working DB, User Auth & Root Shells             │
 │                                        │ (Locked & Verified ✅)                        │
 │                                        ▼                                               │
-│ PHASE 2: CORE DOMAIN PURPOSE  ───────► Extends Phase 1 via Root Models & Domain Context│
-│                                        │ (Zero edits to Auth logic ✅)                 │
+│ PHASE 2: CORE DOMAIN PURPOSE  ───────► Builds the product's required domain workflows│
+│                                        │ (Preserve auth behavior where applicable)    │
 │                                        ▼                                               │
-│ PHASE 3: VISUAL DESIGN POLISH ───────► Skins Phase 2 with Tailwind & Micro-Animations  │
-│                                        │ (Zero changes to underlying API logic ✅)     │
+│ PHASE 3: VISUAL DESIGN POLISH ───────► Refines task clarity, access, and product style│
+│                                        │ (Preserve service contracts where applicable)│
 │                                        ▼                                               │
-│ PHASE 4: ADVANCED SUBSYSTEMS  ───────► Adds NEW self-contained files in `modules/`     │
-│                                        │ (Chat, AI, CMS, Blogs, Enquiries)             │
-│                                        │ (Zero breakage of core domain tables ✅)      │
+│ PHASE 4: PRODUCT CAPABILITIES  ───────► Adds the capabilities the product requires   │
+│                                        │ (Chat, AI, CMS, content, or other workflows) │
 │                                        ▼                                               │
-│ PHASE 5: SOVEREIGN SECURITY   ───────► Wraps routes & buttons in RBAC & Edge Proxies   │
-│                                        │ (Hardens system without rewriting code ✅)    │
+│ PHASE 5: SECURITY REVIEW       ───────► Addresses the actual actors and trust boundaries│
 │                                        ▼                                               │
-│ PHASE 6: VERIFICATION & AUDIT ───────► 7-Tier Universal Verification & Code Review Gate│
+│ PHASE 6: VERIFICATION & AUDIT ───────► Risk-matched verification and review            │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ### The 3 Laws of Phase Isolation:
-1. **The Additive Schema Law**: Database models evolve additively. You may add new optional fields with default values, or create new collections. You **NEVER** rename, remove, or mutate existing fields in a way that breaks earlier phase queries.
-2. **The New File Mandate**: When building a new subsystem (e.g., Chat, AI Copilot, Newsletter, Blogs), **100% of the subsystem's models, contexts, hooks, and views must be created in dedicated new files**. Existing files are touched strictly to import and mount the new capability.
-3. **The Regression Invariant**: Any automated test or verification check that passed in Phase $N$ **MUST** pass in Phase $N+1$ without modifying the test assertions.
+1. **Schema-change review**: Model schema changes need an impact and migration plan. Additive changes can reduce risk, but do not make incompatible renames or deletions without a coordinated migration and rollback strategy.
+2. **Boundary fit**: Put code where the existing architecture and feature boundaries make it easiest to understand and maintain; avoid file-count rules.
+3. **Regression evidence**: Preserve relevant behavior and update checks when expected behavior intentionally changes. Run only the verification allowed by the task and project instructions; record what was and was not checked.
 
 ---
 
-## 4. The 6-Phase Master Development Sequence
+## 4. The Six-Phase Example Development Sequence
 
-To build any enterprise website or application with principal-level rigor, the agent and developer must execute strictly in this 6-phase sequence:
+Use these phases as a starting sequence for projects that benefit from them. A project plan should include only the phases and deliverables that apply, with acceptance criteria tied to the user's outcome.
 
 ---
 
-### Phase 1: Foundation & Identity Core (Zero-Debt Skeleton)
-- **Primary Goal**: Establish an unbreakable foundation and minimal authentication layer before writing any feature code.
+### Phase 1: Selected Foundations and Identity (when required)
+- **Primary Goal**: Establish the selected runtime, required shared foundations, and identity capability only if the product needs user accounts before its core workflow.
 - **Deliverables**:
-  1. Initialize clean Next.js App Router / Vite repository with strict TypeScript configuration (`tsconfig.json`).
-  2. Configure database connection pool and environment variables template (`.env.example`) per [`rules/BACKEND_CONNECTION_RULES.md`](./BACKEND_CONNECTION_RULES.md).
-  3. Scaffold the root `/models` and root `/context` directory structure per [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md).
-  4. Implement minimal, rock-solid Authentication: `User` model, password hashing (bcrypt), session tokens/JWT cookies, and baseline Login / Signup route handlers.
-  5. Mount the root navigation skeleton (Topbar and Sidebar shell).
-- **Exit Gate**: The user can register a new account, log in, receive a secure session cookie, view an empty authenticated dashboard, and log out with zero console warnings.
+  1. Initialize the user-selected runtime and language checks appropriate to the project.
+  2. Configure only the required services and secrets through the project's supported configuration approach.
+  3. Choose data and state structures if the product needs them; follow existing project conventions.
+  4. If accounts are required, integrate an established identity approach and the necessary sign-in/session flows.
+  5. Establish the shell and navigation needed for the actual product workflows.
+- **Exit Gate**: Required foundations support the first user workflow; identity checks apply only when the product uses accounts.
 
 ---
 
 ### Phase 2: Core Domain Purpose & Business Workflows
 - **Primary Goal**: Build the primary reason the application exists. If this is an e-commerce platform, build Products and Orders. If a healthcare portal, build Patients and Appointments. If an ERP, build Invoices and Inventory.
 - **Deliverables**:
-  1. Define primary MongoDB domain models in `models/` (e.g., `Order.ts`, `Program.ts`) with tenant scoping (`companyId`).
-  2. Implement corresponding domain React Contexts in `context/` (e.g., `OrderContext.tsx`), encapsulating 100% of API calls.
-  3. Implement primary REST/Serverless CRUD API routes with strict validation (`POST`, `GET`, `PATCH`, `DELETE`).
+  1. Define domain models using the selected data store and project conventions; add tenant scoping only when the product is multi-tenant.
+  2. Assign API and state ownership using the selected architecture; React Context is one possible approach.
+  3. Implement required API routes or server actions with validation and authorization appropriate to the exposed operations.
   4. Build functional master data tables and input forms.
-- **Exit Gate**: The primary business workflow works end-to-end. Records can be created, viewed, edited, filtered, and deleted with absolute database mutation fidelity.
+- **Exit Gate**: The primary business workflow reaches the expected persisted state and handles relevant failures without losing user intent.
 
 ---
 
 ### Phase 3: Visual Excellence, Design System & Ergonomics
-- **Primary Goal**: Transform functional layouts into an astonishing, premium, modern user interface without touching business logic.
+- **Primary Goal**: Make the interface clear, usable, accessible, and consistent with the product's design language. Visual polish is scoped to the requested work and should preserve business behavior.
 - **Deliverables**:
-  1. Implement the complete Tailwind design token system (HSL semantic colors, glassmorphism, glowing borders) per [`design-system/DESIGN_ARCHITECTURE.md`](../design-system/DESIGN_ARCHITECTURE.md).
-  2. Integrate custom typography (Outfit, Plus Jakarta Sans, Neofolio).
-  3. Replace generic form inputs with bespoke **Floating Label Inputs** (zero placeholders).
-  4. Implement resizable `h-dvh` Sidebar, mobile bottom navigation bar with drawer, and dashboard floating glass menu pill per [`modules/MOBILE_NAVIGATION_AND_LAYOUT.md`](../modules/MOBILE_NAVIGATION_AND_LAYOUT.md).
-  5. Add micro-animations (Framer Motion / Lucide animated icons), hover lift states, dustbin deletion animations, and shimmer skeleton loaders.
-  6. Enforce mobile responsive standard: zero horizontal page overflow (`overflow-x: hidden`) and minimum `44x44px` touch targets.
-- **Exit Gate**: The application looks like a world-class, state-of-the-art SaaS product across Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px`) viewports.
+  1. Refine the existing or selected design system to support the product's tasks and visual identity.
+  2. Choose type, inputs, navigation, and motion patterns that fit the content, platform, and user needs.
+  3. Check keyboard, assistive technology, responsive reflow, contrast, and reduced-motion behavior against the project's accessibility target.
+  4. Verify representative viewports and interaction states from the supported-device profile.
+- **Exit Gate**: The requested workflow is understandable and usable across supported viewports, with accessibility findings recorded.
 
 ---
 
 ### Phase 4: Advanced Subsystems Expansion (Modular Plug-ins)
-- **Primary Goal**: Integrate specialized, high-leverage subsystems as self-contained modular files without disturbing the core domain workflows.
+- **Primary Goal**: Integrate only the specialized subsystems required by product outcomes. Each item below is an example, not a default feature list.
 - **Deliverables**:
   1. **Omni-Chat & Socket.IO**: Real-time customer-staff messaging with Web Audio waveforms, bespoke video player with YouTube shortcuts, and inline PDF canvas ([`modules/CHAT_AND_COMMUNICATION_SYSTEM.md`](../modules/CHAT_AND_COMMUNICATION_SYSTEM.md)).
   2. **High-Concurrency Lightweight Sockets**: 2–4 KB connection footprints, per-user fault isolation, and 85% waveform quantization ([`modules/CHAT_LIGHTWEIGHT_CONCURRENCY_AND_COMPRESSION.md`](../modules/CHAT_LIGHTWEIGHT_CONCURRENCY_AND_COMPRESSION.md)).
@@ -1202,33 +1214,31 @@ To build any enterprise website or application with principal-level rigor, the a
   6. **Newsletter Studio & Blog Engine**: Canvas email composer, multimodal blog editor, and dynamic CMS blog loop sections ([`modules/NEWSLETTER_AND_BLOGS_SYSTEM.md`](../modules/NEWSLETTER_AND_BLOGS_SYSTEM.md)).
   7. **Automations & Notifications**: SMTP and WhatsApp dispatches ([`modules/AUTOMATIONS_AND_NOTIFICATIONS.md`](../modules/AUTOMATIONS_AND_NOTIFICATIONS.md)).
   8. **Keyboard Shortcuts Engine**: Cmd+K command palette and Vim navigation ([`modules/SHORTCUT_KEYS_SYSTEM.md`](../modules/SHORTCUT_KEYS_SYSTEM.md)).
-- **Exit Gate**: Each subsystem operates smoothly in isolation and interacts with other modules strictly via documented context hooks.
+- **Exit Gate**: Each selected capability has clear ownership and communicates through interfaces that fit the existing architecture.
 
 ---
 
-### Phase 5: Sovereign Security, Biometrics & Hardening
-- **Primary Goal**: Harden the entire platform against adversarial threats, unauthorized access, and cross-tenant data leakage.
+### Phase 5: Security Review and Risk Controls
+- **Primary Goal**: Assess security throughout the project and implement controls for its real actors, data, trust boundaries, exposed operations, and abuse cases. Authentication, roles, tenant controls, biometrics, and infrastructure are conditional.
 - **Deliverables**:
-  1. Enforce granular Role-Based Access Control (`<resource>:<action>`) across both frontend buttons (`PermissionGate.tsx`) and backend API endpoints per [`rules/RBAC_SECURITY_RULES.md`](./RBAC_SECURITY_RULES.md).
-  2. Implement custom AI Face Recognition biometrics (128-dimensional vector embeddings) per [`modules/AUTH_AND_FACELOCK.md`](../modules/AUTH_AND_FACELOCK.md).
-  3. Deploy Next.js Edge Middleware route proxy (`middleware.ts`), interception flash toasts (*"Aap is page pe nahi ja sakte hain"*), and session cache invalidation (`Cache-Control: no-store`) per [`modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md`](../modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md).
-  4. Enforce Developer Payment Safeguard logic per [`rules/PAYMENT_SAFEGUARD_RULE.md`](./PAYMENT_SAFEGUARD_RULE.md).
-  5. Implement standalone interactive Universal 404 Arcade Game page (`app/not-found.tsx`) per [`modules/NOT_FOUND_PAGE.md`](../modules/NOT_FOUND_PAGE.md).
-- **Exit Gate**: Penetration test passes: Non-owners cannot access Owner pages; tenant staff cannot query other tenant records; unauthorized URLs redirect cleanly with flash toasts.
+  1. Identify threat-relevant assets, actors, entry points, sensitive data, and trust boundaries.
+  2. Verify server-side authentication and authorization on protected operations; use roles, tenant scoping, and feature-specific controls only when applicable.
+  3. Review input handling, secret/data exposure, dependencies, abuse limits, and operational failure paths at a level suited to the change.
+  4. Use an independent or security-focused review when risk warrants it; record the tested surfaces and known gaps.
+  5. Consult the linked RBAC, identity, payment, route, or 404 recipes only when the corresponding product feature exists.
+- **Exit Gate**: Relevant security decisions and evidence are recorded; no checklist or penetration test alone is treated as proof of zero vulnerabilities.
 
 ---
 
-### Phase 6: Universal Verification, Chaos Testing & Code Review Gate
-- **Primary Goal**: Subject the complete build to rigorous adversarial testing and line-by-line code review before marking work complete.
+### Phase 6: Risk-Matched Verification & Review
+- **Primary Goal**: Verify changed behavior with project-configured checks and risk-appropriate review. Select relevant verification tiers; do not run unrelated checks or require TypeScript, browser, or database checks where they do not apply.
 - **Deliverables**:
-  1. Execute the **7-Tier Universal Verification Lifecycle** per [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md).
-  2. **Tier 1 (Static Gate)**: `npx tsc --noEmit` and `npm run build` must succeed with Exit Code 0 and zero TypeScript errors.
-  3. **Tier 2 (Chaos Monkey / Brainless User)**: Fuzz every form and endpoint with `null`, `undefined`, extreme strings, and frantic multi-clicks; assert zero white-screens.
-  4. **Tier 3 (Database Mutation Fidelity)**: Verify mutations update only intended fields.
-  5. **Tier 4 (Context Law)**: Assert zero direct component API calls.
-  6. **Tier 5 (Copywriting Standards)**: Assert zero leaked technical jargon on the UI.
-  7. **Tier 6 (Visual & Responsive)**: Verify theme toggles, 60 FPS animations, and mobile viewports.
-- **Exit Gate**: Fresh terminal output evidence recorded in `SPRINTS.md`. Only then is the build signed off.
+  1. Select checks from [`rules/TESTING_AND_VERIFICATION.md`](./TESTING_AND_VERIFICATION.md) that cover the changed behavior and risk.
+  2. Use configured type checks, build steps, or linters when relevant to the changed surface.
+  3. For security-sensitive changes, verify authorization, tenant/resource isolation, validation, and abuse handling where applicable.
+  4. For data mutations, verify the intended state transition and failure behavior using permitted evidence.
+  5. For UI changes, inspect relevant keyboard, accessibility, responsive, and motion states; evaluate performance only where the change warrants it.
+- **Exit Gate**: Record evidence and unverified surfaces in the project's established review or delivery record.
 
 ---
 
@@ -1260,35 +1270,35 @@ When a bug, edge case, or unexpected obstacle arises, a Principal Engineer follo
 
 ---
 
-## 6. The Principal Code Review Protocol
+## 6. A Risk-Matched Code Review Checklist
 
-Before any code is committed, merged, or claimed complete, it must pass the **8-Point Principal Code Review Checklist**:
+Select applicable review questions from this example checklist based on the project and diff. It is not a universal pass gate:
 
 1. **Non-Breaking Invariant**: Did this change break or modify any working behavior from previous phases?
-2. **Context Law Adherence**: Does any component make direct `fetch()` or `axios()` calls instead of using its domain Context?
-3. **Type Safety & Zero `any`**: Are all request payloads, API responses, and component props strictly typed?
-4. **Memory Leak Audit**: Are all event listeners, intervals, audio contexts, and socket subscriptions cleanly torn down in `useEffect` cleanup returns?
-5. **Defensive Error Handling**: Are all async operations wrapped with clean fallback UI and user-facing polite error toasts?
-6. **Performance & O(N) Efficiency**: Are heavy operations memoized with `useMemo`/`useCallback`? Are database queries indexed?
-7. **Mobile Touch & Overflow**: Does the page scroll horizontally on a `390px` mobile viewport? Are all interactive touch targets at least `44x44px`?
+2. **Ownership Boundaries**: Do data fetching and mutations follow the project's established API and state ownership?
+3. **Type Safety**: Are important interfaces and untrusted inputs validated and represented clearly in the selected language?
+4. **Resource Lifecycle**: Where the change opens listeners, timers, media, or subscriptions, are they released using the project's lifecycle patterns?
+5. **Defensive Error Handling**: Where failures affect a user workflow, is status truthful and is a useful recovery path available?
+6. **Performance & Query Cost**: Did the change affect a measured bottleneck or add unbounded work? Are indexes based on real query shapes?
+7. **Supported Devices**: Does the change work across the project's actual viewport/device support range?
 8. **UI Copywriting Hygiene**: Is any technical backend error (e.g. `MongoServerError: E11000 duplicate key`) exposed directly to the user?
 
 ---
 
 ## 7. Summary of Exported Rules, Invariants & Anti-Patterns
 
-### Non-Negotiable Invariants:
-1. **Extension over Modification**: Always add new capabilities via new modular files.
-2. **Evidence Before Assertions**: Never claim code works without running verification commands.
-3. **Single Source of Truth**: All domain state belongs in its designated React Context.
-4. **Zero Unilateral Destruction**: Destructive actions (deletions, bulk overwrites) require explicit human confirmation.
+### Cross-Project Principles:
+1. **Preserve behavior intentionally**: Review the effects of changes; make migrations explicit where contracts or data must change.
+2. **Evidence before claims**: Distinguish executed verification from assumptions, unavailable checks, and out-of-scope checks.
+3. **Clear state ownership**: Give each important state/data flow a clear source of truth using suitable project patterns.
+4. **Safe destructive operations**: Use confirmation, recovery, and authorization suited to the impact and product workflow.
 
 ### Toxic Anti-Patterns to Eliminate:
 - ❌ Hardcoding URLs or credentials in component files.
 - ❌ Putting `window.location.reload()` in a mutation handler instead of updating context state.
-- ❌ Using generic alert dialogs (`alert()`) instead of glowing Framer toasts.
+- ❌ Showing raw technical exceptions or losing the user's work after an operation fails.
 - ❌ Allowing text inputs to overflow mobile screens.
-- ❌ Merging features without verifying TypeScript compiler exit code 0.
+- ❌ Claiming a check passed without running it and recording relevant evidence.
 
 
 ---
@@ -2410,7 +2420,9 @@ All backend services, queues, and external gateway integrations must adhere to t
 
 # Role-Based Access Control (RBAC) & Security Rules
 
-> **PURPOSE**: Establishes strict security hierarchy, dual-protection boundaries between Developer and Owner, and enforces granular action-level (button & API) permissions across all pages.
+> **PURPOSE**: Provides an example role model and action-level authorization patterns for products that actually need accounts, roles, or multiple tenants. It is not a default role hierarchy for every website.
+
+> **Applicability:** Start with the [Engineering Excellence Playbook](../modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md) and assess the real product boundary. Choose roles and permissions from product responsibilities. A UI permission gate only improves presentation; the trusted server must enforce access for protected operations. Do not grant access to system secrets merely as a fallback for a missing role.
 
 ---
 
@@ -2420,7 +2432,7 @@ A common vulnerability in SaaS and client applications is ambiguous role boundar
 
 ```
                        ┌────────────────────────────────────────┐
-                       │          SYSTEM ARCHITECTURE           │
+                       │        EXAMPLE ROLE SEPARATION         │
                        └───────────────────┬────────────────────┘
                                            │
                 ┌──────────────────────────┴──────────────────────────┐
@@ -2445,7 +2457,7 @@ A common vulnerability in SaaS and client applications is ambiguous role boundar
 2. **Infrastructure Isolation & System Settings Delegation**:
    - By default, Developer manages infrastructure and System Settings (SMTP, WhatsApp, Storage, AI keys, Feature Flags).
    - The Developer can explicitly delegate System Settings to the Owner via configuration.
-   - **Mandatory Fallback (No Developer Role)**: If no Developer role exists in the application, System Settings is **ALWAYS granted to the Owner / Main User role** to ensure critical credentials and integrations remain fully accessible.
+   - **Fallback policy (when applicable)**: If a product has no separate Developer role, explicitly assign infrastructure settings to an authorized operator. Scope secrets and privileged operations separately; do not automatically expose every system credential to an Owner or Main User role.
 3. **Owner Business Safeguards**: The Owner cannot view Developer system logs or tamper with developer licensing / safeguard modules.
 
 ---
@@ -2455,7 +2467,7 @@ A common vulnerability in SaaS and client applications is ambiguous role boundar
 | Role | Scope | Default Permissions | Protected From Demotion By |
 | :--- | :--- | :--- | :--- |
 | **Developer** | Entire Platform / Multi-Tenant | System config, Tenant registration, Health logs, System Settings, Feature Flags | System Level |
-| **Owner** | Specific Company / Tenant | Full business access, Billing, Staff management, Normal Settings *(+ System Settings if delegated or if no Dev)* | Developer & Staff |
+| **Owner** | Specific Company / Tenant | Full business access, Billing, Staff management, Normal Settings *(system settings only through explicit, scoped delegation)* | Developer & Staff |
 | **Admin** | Specific Company / Tenant | Daily management, Staff assignments, Inventory, Normal Settings | Staff |
 | **Staff / Employee**| Assigned Tasks | Order processing, Customer support, Status updates, Personal Settings | Admins |
 | **Customer** | Own Account Only | Place orders, View own profile & invoices, Personal Profile Settings | Everyone |
@@ -2601,36 +2613,18 @@ def delete_order(order_id: str, user = Depends(require_permission("orders:delete
 
 ---
 
-## 🛡️ 5. Authentication Security, Anti-Enumeration & Rate Limiting Guardrails
+## 🛡️ 5. Authentication Security, Anti-Enumeration & Abuse Controls
 
 Cross-referenced with [`modules/AUTH_AND_FACELOCK.md`](../modules/AUTH_AND_FACELOCK.md).
 
 ### 5.1 Strict Anti-Enumeration Principle
-Under no circumstances should the backend or frontend leak whether an account exists:
-- **Login API**: NEVER respond with `"Email not found"` or `"Incorrect password"`. Always respond with a generic HTTP 401: `"Invalid email or password"`.
-- **Signup Flow**: NEVER respond with `"Email already exists"`. Both existing and non-existing emails receive an OTP via email. Only after OTP verification is the user routed to either password setup (new user) or the login page (existing user).
+For account lookup, login, recovery, or registration flows where account enumeration creates a product risk, use responses that do not reveal whether the account exists through the message, status, response shape, or an easy-to-measure timing difference. A generic login response such as `"Invalid email or password"` is one established pattern. The signup and OTP workflow is product-specific; do not require sending an OTP to every address as a universal rule.
 
-### 5.2 Timing Attack Defense: Bcrypt Constant-Time Dummy Hash
-To prevent attackers from distinguishing valid emails from invalid emails through response latency:
-- When a requested email is NOT found in the database, the backend **MUST execute a real `bcrypt.checkpw()` against a pre-computed dummy hash** before raising HTTP 401.
-- This guarantees identical computation time (~80-120ms) across all login attempts.
-
-```python
-# app/core/security.py
-import bcrypt
-
-DUMMY_BCRYPT_HASH = b"$2b$12$e8uq0wNq1X3Z.z7uR6Cg2.1vG4yJ9nO5zB2c8X0mR3pL9kW1qD2uS"
-
-def verify_password_safe(plain_password: str, hashed_password: str | None) -> bool:
-    if not hashed_password:
-        # Run dummy check to keep response time constant
-        bcrypt.checkpw(plain_password.encode("utf-8"), DUMMY_BCRYPT_HASH)
-        return False
-    return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
-```
+### 5.2 Response timing and automated abuse
+Generic responses reduce direct account-disclosure signals, but they do not guarantee identical timing or prevent every side channel. Use the selected authentication provider's documented protections; add suitable constant-work behavior only when the implementation and threat model justify it. Measure differences in the target environment, avoid hard-coded dummy credentials or hashes, and do not claim exact equal response time. Add risk-based throttling and monitoring that avoid creating an easy permanent account-lockout denial of service.
 
 ### 5.3 Dynamic Environment-Driven Rate Limiting
-All authentication routes (login, signup, OTP verify, password reset) must enforce strict IP and user-based rate limits defined via environment variables:
+When authentication or public submissions exist, consider configurable throttling and abuse detection for the exposed operations. Select limits from product volume, threat model, provider capability, user impact, and deployment topology; the following names and values are examples, not universal thresholds:
 
 ```env
 # .env.example
@@ -2639,15 +2633,18 @@ RATE_LIMIT_SIGNUP_PER_MIN=5
 RATE_LIMIT_OTP_VERIFY_PER_MIN=5
 RATE_LIMIT_GLOBAL_PER_MIN=60
 ```
-- Requests exceeding thresholds MUST return HTTP 429 Too Many Requests with a `Retry-After` header.
+- Return a suitable throttling response, such as HTTP 429 with `Retry-After`, when it is safe and supported by the application's contract.
 
-### 5.4 Strong Password Policy Standard
-All passwords must satisfy 5 mandatory criteria:
-1. Minimum 8-12 characters.
-2. At least 1 Uppercase letter (`[A-Z]`).
-3. At least 1 Lowercase letter (`[a-z]`).
-4. At least 1 Numeric digit (`[0-9]`).
-5. At least 1 Special symbol (`[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]`).
+### 5.4 Password policy when the product accepts passwords
+Do not require mixtures of uppercase, lowercase, numbers, and symbols as a universal security rule. Follow the applicable compliance and assurance baseline. NIST SP 800-63B Revision 4 requires a minimum length of 15 characters for single-factor passwords and permits a minimum of 8 when the password is used only as part of multi-factor authentication; for covered verifiers it recommends allowing maximum lengths of at least 64 characters and prohibits other composition rules. OWASP likewise advises against composition rules.
+
+- Permit long passphrases, spaces, and broad character sets; avoid silent truncation. When applying the NIST SP 800-63B baseline, allow a maximum length of at least 64 characters; choose any higher cap and request-body limit from implementation constraints.
+- Check a new password against a list of commonly used, expected, or compromised values, with clear guidance when it is rejected.
+- Avoid arbitrary periodic password changes; require a change when evidence of compromise or the applicable policy warrants it.
+- Store passwords only with an established adaptive password-hashing library and parameters maintained for the chosen stack. Never store or log plaintext passwords.
+- Use MFA, passkeys, recovery, session controls, throttling, and risk checks when they fit the product and assurance need.
+
+References: [NIST SP 800-63B Revision 4](https://pages.nist.gov/800-63-4/sp800-63b.html), [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html), and [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 
 ---
 
@@ -2700,9 +2697,9 @@ When a staff member brings or onboards a client/customer into the company:
 2. **Action Buttons**: If an action button (Delete, Edit, Create, Export PDF, WhatsApp) is disallowed for a role or record, `<ActionGuard />` returns `null`.
    - **Strict Ban**: Disallowed buttons must **never** be rendered disabled, greyed-out, or visually hidden with CSS opacity. If an action is forbidden, it does not exist in the DOM.
 
-### 7.3 Task-Synchronized Save Animation
-- Saving permissions triggers the **`save_vault_lock`** task animation preset.
-- Follows the **Minimum Cycle & Loop Synchronization Law**: guarantees a full 1000ms cyber-vault tumbler lock motion, smooth looping during network latency, flawless transition to a checkmark shield, and triggers success toast notifications strictly *after* motion completion.
+### 7.3 Permission-Save Feedback
+- A task-specific animation such as `save_vault_lock` is optional; use it only if it fits the product's visual language and improves feedback.
+- Show success only after the server confirms the permission update. Motion must not delay the result, block further interaction unnecessarily, or serve as the only status signal. Respect reduced-motion preferences and expose status accessibly.
 
 
 
@@ -2932,62 +2929,37 @@ Use these statuses:
 
 A test file's existence is not test execution. A JavaScript project without TypeScript is not a TypeScript pass. Static pattern checks cannot certify runtime, security, visual quality or animation behavior. Do not use a universal score as a completion gate.
 
-## 🏛️ 1. Executive Mandate & Universal Verification Lifecycle
+## 🏛️ 1. Risk-Matched Verification Lifecycle
 
 ### 1.1 Scope of Obligation
-Select verification tiers according to the risk and behavior changed. A database mutation, authorization change, UI animation and documentation typo require different evidence. Do not run irrelevant tiers merely to satisfy a universal checklist; record NOT APPLICABLE with a reason.
+Select verification tiers according to the risk and behavior changed. A database mutation, authorization change, UI animation and documentation typo require different evidence. The tiers below are a menu; a task does not pass through every tier. Do not run irrelevant checks; record NOT APPLICABLE with a reason.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        UNIVERSAL FILE OPERATION EVENT DETECTED                         │
-│                    (Page / API Route / Utility / Model / Context / Component)          │
+│                       TASK AND ACCEPTANCE CRITERIA IDENTIFIED                          │
+│                       (Change, project, and allowed checks)                            │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│ 1. LINE-BY-LINE ALGORITHMIC AUDIT & DEAD CODE PURGE                                    │
-│    - Deterministic purpose for each line; zero arbitrary/dumped code                   │
-│    - Check existing utilities & packages; eliminate duplicate functions/variables      │
-│    - Audit downstream dependents; ensure zero side-effect breakage                      │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 2. TIER 1: STATIC COMPILATION, TYPE SAFETY & STRICT BUILD GATE                         │
-│    - `the project's configured typecheck and build commands` (Exit Code: 0, Zero TS Errors)               │
-│    - Backend linting & type checks (`ruff check .`, `pyright`, `mypy`)                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 3. TIER 2: ADVERSARIAL "BRAINLESS USER" DESTRUCTION TESTING (CHAOS MONKEY)             │
-│    - Fuzzing with wrong types: `null`, `undefined`, NaN, extreme lengths, SQLi/XSS    │
-│    - Erratic behavior: frantic multi-clicks, aborted requests, out-of-order flows       │
-│    - Assertions: Zero white-screens, clean user-facing error toasts, strict security   │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 4. TIER 3: API CONTRACTS, DATABASE MUTATION FIDELITY & REACTIVE UI HANDSHAKE           │
-│    - Envelope validation: `{ success: boolean, data, error }`                          │
-│    - DB Mutation Check: Confirms ONLY targeted document/field mutated; zero dirty state│
-│    - Reactive DOM: Instant UI update on mutation without `window.location.reload()`   │
-│    - Performance & Redundancy: Eliminate duplicate calls, premature calls & lag        │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 5. TIER 4: SINGLE SOURCE OF TRUTH & CONTEXT LAW                                        │
-│    - Zero direct component API calls when a Domain Context exists                      │
-│    - Audit context methods; eliminate zombie/neglected state variables                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 6. TIER 5: UI COPYWRITING ABSTRACTION & HUMAN PREDICTABILITY STANDARDS                 │
-│    - Zero leaked backend jargon (no database pipelines or Axios terms on UI)           │
-│    - Human Mental Model Test: Predictable, intuitive control discovery                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ 7. TIER 6: VISUAL, RESPONSIVE, THEME & SCROLL ANIMATION FIDELITY                       │
-│    - Theme tokens check (Light, Dark, Tenant/CMS DB themes; zero rogue hex codes)      │
-│    - Font family fidelity; 60 FPS scroll animations; DAM image parallax; mobile checks │
+│ 1. SELECT CHECKS THAT MATCH THE CHANGE                                                │
+│    - Examples: type/build for a typed code change; auth checks for a protected route  │
+│    - UI/accessibility review for a UI change; data integrity for a relevant mutation   │
+│    - Mark unrelated or unavailable checks NOT APPLICABLE / NOT CONFIGURED / NOT RUN   │
 └───────────────────────────────────────────┬────────────────────────────────────────────┘
                                             │
                                             ▼
 ┌────────────────────────────────────────────────────────────────────────────────────────┐
-│                        EVIDENCE RECORDED IN `SPRINTS.md`                               │
-│                      Only NOW may task be marked as complete [x]                       │
+│ 2. RECORD THE RESULT AND EVIDENCE IN THE PROJECT'S ESTABLISHED LOCATION                │
+│ 3. COMPLETE WHEN APPLICABLE ACCEPTANCE CRITERIA ARE MET; DISCLOSE CHECKS NOT RUN        │
 └────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## 🚦 2. The 7-Tier Verification Framework
+## 🚦 2. Optional 7-Tier Verification Catalogue
+
+The following tiers group common verification techniques. Apply only the relevant parts of a tier to the current task; their numbering is for navigation, not an execution order or universal completion gate.
 
 ```
 ┌────────────────────────────────────────────────────────────────────────────┐
@@ -2997,7 +2969,7 @@ Select verification tiers according to the risk and behavior changed. A database
 ├────────────────────────────────────────────────────────────────────────────┤
 │  Tier 5: Line-by-Line Algorithmic Audit & Dead Code/File Purge             │
 ├────────────────────────────────────────────────────────────────────────────┤
-│  Tier 4: Single Source of Truth & Context Law Verification                 │
+│  Tier 4: State Ownership & Data Consistency                                │
 ├────────────────────────────────────────────────────────────────────────────┤
 │  Tier 3: API Contracts, Database Mutation Fidelity & Reactive UI Sync     │
 ├────────────────────────────────────────────────────────────────────────────┤
@@ -3014,6 +2986,7 @@ Select verification tiers according to the risk and behavior changed. A database
 When a project has a configured static compiler/build, run relevant static checks before final browser acceptance and pull-request review. If a command is absent, report NOT CONFIGURED; do not invent a passing result.
 
 #### Mandatory Checks:
+Use only checks relevant to the detected language and project profile; TypeScript-specific items apply only where TypeScript is used.
 1. **Frontend TypeScript Compilation**:
    ```bash
    npx tsc --noEmit
@@ -3037,12 +3010,14 @@ When a project has a configured static compiler/build, run relevant static check
 
 ### 💥 2.2 Tier 2: Adversarial "Brainless User" Destruction Testing (Chaos Monkey Protocol)
 
+Select adversarial cases that match the changed inputs, exposed interfaces, data types, and risk. These examples are not a requirement to fuzz every API or utility in every project; omit irrelevant cases and record why.
+
 > **THE BRAINLESS USER PHILOSOPHY**:  
 > In production, users will not follow your expected happy path. They will double-click frantically, press back mid-upload, input emojis where numbers are expected, leave required fields blank, paste 20,000 words into a name field, and tamper with hidden payload parameters.  
 > **Your job as a verification engineer is to aggressively try to BREAK, CORRUPT, and CRASH your own functions and APIs before a user ever touches them.**
 
 #### 2.2.1 Destructive Payload & Type Fuzzing Matrix
-Every API endpoint and utility function must be subjected to the following adversarial payloads:
+For in-scope endpoints and utilities, consider the payload classes their contracts can receive:
 
 | Payload Category | Injection / Fuzz Value | Expected System Reaction | Forbidden Failure Mode |
 | :--- | :--- | :--- | :--- |
@@ -3055,20 +3030,20 @@ Every API endpoint and utility function must be subjected to the following adver
 | **Malformed JSON** | Truncated JSON `{"name": "test"`, missing brackets, raw text | Returns `400 Bad Request` with structured error envelope | Server crash or silent hanging request |
 
 #### 2.2.2 State & UI Destruction Attacks
-Simulate the impatient, frantic user in browser testing:
+For user interfaces and workflows included in the change, simulate relevant impatient or interrupted user behavior:
 1. **The Rapid Multi-Click Attack**:
    - Rapidly click a submit button 5 to 10 times within 500ms.
-   - **Verification Requirement**: The button must immediately enter its disabled/loading state on the first click. Debounce or mutex locks must prevent duplicate API calls and duplicate database entries.
+   - **Verification Requirement**: Prevent duplicate durable actions when operation semantics require it, using server-side idempotency or locking as appropriate. A disabled button alone is not a correctness or security control.
 2. **The Aborted Request / Navigation Attack**:
    - Initiate a large file upload or long API call, and immediately navigate to another page or press browser Back.
-   - **Verification Requirement**: `AbortController` cleanly cancels the fetch. Component unmount does not trigger *"Can't perform a React state update on an unmounted component"* console warnings.
+   - **Verification Requirement**: Where cancellation is supported, client code handles aborts without stale updates; do not assume a client abort rolls back server work. Apply framework-specific unmount checks only when they fit the selected framework/version.
 3. **Out-of-Order Execution Attack**:
    - Open two tabs on the same record; edit in Tab A and delete in Tab B; then try to save in Tab A.
-   - **Verification Requirement**: System gracefully detects stale version or returns `404 Not Found` with a clear toast: *"This record has been modified or deleted elsewhere"*.
+    - **Verification Requirement**: System detects stale state and follows its API contract (for example, `404 Not Found` for a deleted record or `409`/`412` for a version conflict), with clear, accessible feedback when a user needs to act.
 4. **Mandatory Outcome Assertions**:
-   - 🛡️ **Zero White-Screens**: The application MUST NEVER show a blank white screen or an unhandled React error boundary crash.
-   - 🔔 **Polite Error Toasts**: Any failure must trigger an animated, human-readable error toast (via `ToastContext` / `sonner`) explaining the issue cleanly without technical jargon.
-   - 🔒 **Rock-Solid Security Boundaries**: Unauthorized requests or role violations MUST return `403 Forbidden` with a standardized security envelope, completely preventing unauthorized data leakage.
+   - 🛡️ **Recoverable Fatal Errors**: Handle fatal errors through the selected framework and avoid leaving users on an unrecoverable blank state; React error boundaries apply where React is used.
+    - 🔔 **Useful Failure Feedback**: For user-facing failures, provide a truthful and accessible message in a pattern that fits the action; a toast or animation is optional.
+    - 🔒 **Security Boundaries**: For protected operations, return the appropriate unauthenticated or unauthorized response (commonly `401` or `403`) and avoid leaking protected data. Use the project's selected response envelope where one exists.
 
 ---
 
@@ -3076,8 +3051,8 @@ Simulate the impatient, frantic user in browser testing:
 
 When an API responds or state changes, data integrity across the backend and frontend must be mathematically sound.
 
-#### 2.3.1 Standard API Envelope Contract
-All API endpoints must respond with the standardized envelope defined in [`rules/BACKEND_CONNECTION_RULES.md`](./BACKEND_CONNECTION_RULES.md):
+#### 2.3.1 API Response Contract
+When the project adopts the envelope defined in [`rules/BACKEND_CONNECTION_RULES.md`](./BACKEND_CONNECTION_RULES.md), check relevant endpoints against it. Otherwise verify the response shape and status codes in the project's existing API contract:
 ```typescript
 // Success Response
 {
@@ -3105,9 +3080,9 @@ When testing an API endpoint that mutates data (`POST`, `PUT`, `PATCH`, `DELETE`
    - Verify that the API mutates **ONLY** the designated record and the designated fields.
    - **Check**: Does updating a user's phone number accidentally wipe their permissions array or reset their `createdAt` timestamp?
    - **Check**: Does deleting an order inadvertently delete or detach related customer documents without explicit cascading rules?
-2. **Multi-Tenant Isolation Verification**:
-   - Inspect the database query filter: Every read and write MUST include `companyId` (or `tenantId`).
-   - Confirm that an update query cannot mutate a record belonging to another company under any circumstance:
+2. **Tenant Isolation Verification (multi-tenant products only)**:
+   - For tenant-scoped operations, inspect that reads and writes include the authenticated tenant/resource scope. Identify and review any intentionally global operation separately.
+   - Confirm that a scoped update cannot mutate a record belonging to another tenant:
      ```typescript
      // ✅ SECURE: Strict tenant isolation in mutation
      await Program.findOneAndUpdate(
@@ -3117,54 +3092,57 @@ When testing an API endpoint that mutates data (`POST`, `PUT`, `PATCH`, `DELETE`
      );
      ```
 
-#### 2.3.3 Reactive UI Update Handshake (No Reload Rule)
-> 🚫 **STRICTLY FORBIDDEN**: Using `window.location.reload()` or forcing a hard page refresh to reflect updated data.
+#### 2.3.3 Reactive UI and Data Refresh
+Prefer the project's established state owner, cache invalidation, server rendering, or navigation mechanism when one can reflect a confirmed update safely. A full reload is not universally forbidden when it is the correct behavior for the architecture.
 
 1. **Live State Synchronization**:
-   - When an API call succeeds (e.g. creating, editing, or deleting a record), the existing React Context state array must be updated **in-place** immediately.
-   - The UI table, cards, or metrics must reflect the updated data reactively in real time.
+   - On successful writes, refresh or reconcile data through the project's established state owner, cache invalidation, server-rendering, or navigation pattern.
+   - The UI should reflect the confirmed result without stale state or an unnecessary full-page reload when the chosen architecture supports a narrower update.
 2. **Animation Synchronization**:
-   - If an animated button was triggered, the loading animation must play cleanly until the API returns; if the API finishes faster than the animation cycle, the animation must complete smoothly before displaying the success state and triggering the toast.
+   - If a loading animation is used, keep it truthful while the operation is pending, but display success or failure promptly when the result is known. Motion must not delay the status or leave the action ambiguous.
 
 #### 2.3.4 Redundant Call & Performance Audit
-1. **Eliminate Duplicate API Calls**:
+1. **Review Unexpected Duplicate Calls**:
    - Open Browser DevTools Network tab.
-   - On page load, verify that each endpoint is called **exactly once**.
-   - If an endpoint is called 2, 3, or more times, investigate and eliminate root causes:
+   - Compare calls against the expected component lifecycle, user actions, caching, retries, and framework development behavior; there is no universal one-request-per-endpoint rule.
+   - If calls appear redundant or costly, investigate possible root causes:
      - Missing or unstable dependency arrays in `useEffect`.
-     - Multiple child components making duplicate fetches instead of consuming a parent Context.
-     - React StrictMode double-mounting in dev (ensure cleanup logic or cache deduplication via SWR/TanStack Query).
+      - Multiple children issuing redundant calls instead of using the project's chosen shared data/cache layer.
+      - React StrictMode or other framework development lifecycle behavior where applicable; distinguish expected development calls from production behavior.
 2. **Prevent Premature Calls**:
    - Verify that endpoints requiring user action (e.g. search, filter, export) are NOT called on initial page mount before the user interacts.
-3. **Latency Benchmark**:
-   - Local development API responses must resolve in `< 150ms`.
-   - Any endpoint taking `> 500ms` locally must be profiled for unindexed database queries, N+1 query waterfalls, or missing projections.
+3. **Latency and performance baseline**:
+   - Capture response-time and resource baselines under a representative environment, dataset, concurrency, cache state, and user flow.
+   - Set acceptance targets from product expectations and measured deployment behavior (for example, an agreed percentile-based SLO). Local development latency is diagnostic evidence, not a universal pass/fail threshold.
+   - Profile endpoints that miss the agreed target; inspect query plans, N+1 calls, projections, serialization, network hops, and external dependencies before selecting a fix.
 
 ---
 
-### 🌐 2.4 Tier 4: Single Source of Truth & Context Law
+### 🌐 2.4 Tier 4: State Ownership and Data Consistency
 
-Per [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md), React Contexts are the sole guardians of entity state and API interactions.
+Verify one clear source of truth and responsible data/API ownership using the project's established state and data layers. React Context is one optional pattern; use [`rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md`](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md) only when it fits the selected React architecture.
 
-#### 2.4.1 The Context Law: Zero Direct Component API Calls
+The checklist and diagram below illustrate a React Context profile. For another state manager, server-rendered flow, or direct server-data model, verify the equivalent ownership, deduplication, mutation, and consistency boundaries instead. Mark React-specific checks NOT APPLICABLE when Context is not used.
+
+#### 2.4.1 React Context Profile Example
+When the project deliberately uses React Context as its domain API/state owner, route relevant operations through that layer. In other architectures, direct component queries may be appropriate when they follow the selected data-fetching and state-ownership pattern.
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ ❌ FORBIDDEN ANTI-PATTERN                                                  │
-│ Inside /app/programs/page.tsx:                                              │
-│ const res = await fetch('/api/programs');                                   │
-│ const data = await res.json();                                              │
-│ // Direct fetch bypasses global cache, causes state desync and duplicate code│
+│ EXAMPLE: In a Context-owned React profile, delegate through the chosen layer │
+│ const programs = useProgramContext();                                        │
+│ await programs.load();                                                       │
+│ Otherwise use the app's selected query/cache/server-data owner.              │
 └─────────────────────────────────────────────────────────────────────────────┘
                                       ▼
 ┌─────────────────────────────────────────────────────────────────────────────┐
-│ ✅ THE CONTEXT LAW                                                          │
+│ CONTEXT-PROFILE EXAMPLE                                                     │
 │ Inside /app/programs/page.tsx:                                              │
 │ const { programs, isLoading, createProgram } = useProgram();                │
 │ // Consumes centralized, reactive state with single source of truth         │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
-#### 2.4.2 Context Integrity Verification Checklist:
+#### 2.4.2 Context Profile Checks (only when Context is used):
 - [ ] **Context Function Availability**: Before creating a direct API call or local state, verify if a Context already exists for this domain (`ProgramContext`, `OrderContext`, `UserContext`, `RoleContext`, `CustomerContext`, `CmsPageContext`, etc.).
 - [ ] **Zero Zombie Context Methods**: Audit the Context file. Are there functions defined in the Context interface (e.g. `archiveProgram()`, `exportOrders()`) that are never imported or called anywhere in the app? Either wire them up to their UI triggers or safely prune them.
 - [ ] **State Reuse Verification**: If a Context already holds `userList` or `companySettings`, verify that pages do NOT re-fetch this data independently.
@@ -3210,10 +3188,10 @@ Before finalizing any code modification:
 
 ### ✍️ 2.6 Tier 6: UI Copywriting Abstraction & Human Predictability Standards
 
-UI microcopy is the primary contract between the software and the human user. Technical jargon must never leak through this layer.
+UI microcopy is part of the contract between the product and its users. Use language they understand; technical terms can be appropriate in developer and expert tools when they help the user act accurately.
 
 #### 2.6.1 The Non-Technical Copywriting Law
-> 🚫 **STRICTLY FORBIDDEN**: Exposing internal database queries, backend architecture terms, framework pipelines, or developer workflows on user-facing UI elements.
+Avoid implementation details that do not help the user complete a task. Preserve useful technical terms in products for technical audiences, and explain uncommon errors with a concrete recovery action.
 
 | Leaked Technical Jargon (❌ Strictly Prohibited) | Clean Human-Centered UX Copy (✅ Mandatory) |
 | :--- | :--- |
@@ -3226,51 +3204,41 @@ UI microcopy is the primary contract between the software and the human user. Te
 | `"Error: MongoError E11000 duplicate key"` | `"A program with this code already exists. Please choose another."` |
 
 #### 2.6.2 The Human Predictability & Discovery Test
-Every button, filter, and action must pass the **Predictable Mental Model Test**:
+Review important controls against the user's mental model and product conventions:
 1. **Can a first-time human user predict where this option lives?**
    - Destructive actions (e.g., Delete, Archive) must reside within danger zones, require explicit confirmation, and use recognizable danger iconography.
    - Primary actions (e.g., Create, Save, Export) must be anchored in predictable header or footer action bars.
-   - Settings must be categorized logically: Personal Settings (`/settings`), Business Configuration (`/settings/system`), and CMS Content (`/cms`).
+   - Organize settings by the product's real tasks and user roles; the example routes above are specific to one application profile.
 2. **Predictable Feedback**:
-   - Every user click must provide immediate sensory feedback: button state change, loading spinner/task animation, and an unambiguous success or error toast.
-   - A user must never be left wondering: *"Did my click work, or is the page frozen?"*
+   - Give an action clear, timely feedback appropriate to its duration and outcome. Inline state, progress, a toast, or another pattern may fit; a toast or animation is not required for every click.
 
 ---
 
 ### 🎨 2.7 Tier 7: Visual, Responsive, Theme & Scroll Animation Fidelity
 
-Visual design is the first impression and the benchmark of software excellence.
+Review the visual states that changed against the product's design language, the user's task, and the agreed acceptance criteria.
 
 #### 2.7.1 Theme Token Adherence (Zero Rogue Colors)
-1. **Strict Design Token Enforcement**:
-   - Every color applied in Tailwind classes must trace back to the curated design tokens defined in [`design-system/DESIGN_ARCHITECTURE.md`](../design-system/DESIGN_ARCHITECTURE.md) and [`design-system/FRONTEND_DESIGN_RULES.md`](../design-system/FRONTEND_DESIGN_RULES.md).
-   - **Rogue Hex Codes Forbidden**: Hardcoded arbitrary colors (e.g. `bg-[#ff0033]`, `text-[#123456]`) are strictly forbidden unless dynamically loaded from the tenant's CMS database theme record.
-2. **Dual-Theme & CMS Theme Verification**:
-   - Test every page in both **Light Mode** and **Dark Mode**.
-   - Verify that text contrast satisfies WCAG AA standards (minimum `4.5:1` contrast ratio).
-   - Verify that tenant-customized brand colors saved in `WebsiteDetailsContext` or `CmsWebsiteDetails` apply seamlessly across buttons, badges, and accents.
+1. **Design tokens when the project uses them**:
+   - Keep repeated color, spacing, and typography choices consistent with the project's actual design tokens. Tailwind is not required.
+   - Use literal colors only when they fit the existing styling system and are justified; tenant/CMS theming is conditional on that product feature.
+2. **Theme and contrast verification**:
+   - Test every supported theme mode when the product offers a theme switch; otherwise verify the shipped theme.
+   - Check contrast using the applicable accessibility target and text size; do not apply one contrast ratio indiscriminately to every visual element.
+   - Verify tenant-customized colors only if tenant/CMS theming is part of the changed feature.
 
 #### 2.7.2 Typography & Font Family Verification
-- Verify that configured Google Fonts (e.g. `Outfit`, `Inter`, `Plus Jakarta Sans`) load without layout shifts (CLS).
-- Headings (`h1`, `h2`, `h3`) must use designated display font weights; body text must use crisp, legible weights.
+- Verify configured fonts load and display legibly; inspect layout shifts if the change affects font loading.
+- Follow the project's type scale and language coverage; a separate display font is optional.
 
 #### 2.7.3 60 FPS Micro-Animations & Scroll Parallax Audit
-1. **Fluid Motion Standards**:
-   - Button hover animations (per [`design-system/MASTER_HOVER_ANIMATION_SYSTEM.md`](../design-system/MASTER_HOVER_ANIMATION_SYSTEM.md)) must execute with hardware-accelerated transforms (`transform`, `opacity`) without causing CPU layout recalculations or dropped frames.
-   - Row deletion fabric-fold and dustbin animations (per [`design-system/ROW_CARD_DELETE_DUSTBIN_ANIMATION.md`](../design-system/ROW_CARD_DELETE_DUSTBIN_ANIMATION.md)) must trigger exactly once, run smoothly, and collapse surrounding rows without stutter.
-2. **Scroll-Driven Animation Verification**:
-   - CMS section scroll animations and DAM image parallax effects must execute at 60 FPS.
-   - **Scroll API Storm Prevention**: Scroll listeners must be passive and debounced; scrolling down a page must NEVER trigger unthrottled API calls or re-renders.
+1. **Motion when changed or used**:
+   - Check interaction, interruption, reduced-motion behavior, and final data/layout state for motion in scope. Avoid costly layout work when measurement shows it harms responsiveness.
+2. **Scroll-driven effects when present**:
+   - Profile the effect on supported devices and ensure scroll events do not trigger unnecessary network calls or work. A fixed 60 FPS guarantee is not a universal acceptance gate.
 
 #### 2.7.4 Multi-Viewport Mobile & Responsive Audit
-Every page must be verified across three distinct viewport dimensions:
-1. **Desktop Viewport (`1440x900`)**: Full layout, resizable sidebar, multi-column data tables.
-2. **Tablet Viewport (`768x1024`)**: Adaptive grid layouts, collapsible toolbars.
-3. **Mobile Viewport (`390x844` - iPhone standard)**:
-   - Zero horizontal scrollbar or content clipping.
-   - Tables automatically morph into mobile card stacks per [`modules/DATA_TABLE_AND_CARDS_SYSTEM.md`](../modules/DATA_TABLE_AND_CARDS_SYSTEM.md).
-   - Public pages render the fixed bottom navigation bar; dashboard pages render the floating bottom glass pill (`Menu`) with Dual Close Controls per [`modules/MOBILE_NAVIGATION_AND_LAYOUT.md`](../modules/MOBILE_NAVIGATION_AND_LAYOUT.md).
-   - Touch targets must be at least `44x44px` with adequate padding.
+Choose representative viewport sizes and input methods from the product's supported devices and actual breakpoints. Verify no content or controls become unreachable, the chosen navigation still fits, and touch targets/spacing meet the applicable accessibility target. A table-to-card transformation, bottom tab bar, dashboard pill, and draggable sidebar are optional patterns.
 
 ---
 
@@ -3447,7 +3415,7 @@ Whenever an agent or developer operates on a file, follow this exact matrix:
 
 ### 4.1 When Creating a New File
 1. **Check for Existing Modules / Packages**: Verify that an existing utility or library does not already perform this task.
-2. **Context Alignment**: If creating a new page or domain feature, ensure it consumes its domain React Context (`models/` -> `context/`).
+2. **State Ownership Alignment**: If the project uses domain React Context, use it where appropriate; otherwise follow the selected query, cache, server-data, or state-management architecture.
 3. **Step-by-Step Algorithmic Code Writing**: Write code line-by-line with explicit purpose.
 4. **Compile Check**: Run the configured typecheck command when the project uses TypeScript and a checker is available.
 5. **Adversarial Chaos Testing**: Fuzz the new file's exports with invalid types, nulls, and edge cases.
@@ -3474,9 +3442,9 @@ Whenever an agent or developer operates on a file, follow this exact matrix:
 
 ---
 
-## 📝 5. Standardized Verification Evidence Log Template
+## 📝 5. Verification Evidence Log Example
 
-Whenever marking a task as `[x]` in `SPRINTS.md` or opening a pull request, paste and complete this evidence block:
+Use an evidence record appropriate to the project and task. The following is an illustrative React/TypeScript/MongoDB role-management example; remove or mark inapplicable checks NOT APPLICABLE and replace every claim with evidence from the actual project:
 
 ```markdown
 - [x] Task Name: [e.g. Implement Granular Role Permission Matrix Studio]
@@ -3492,7 +3460,7 @@ Whenever marking a task as `[x]` in `SPRINTS.md` or opening a pull request, past
     - Confirmed MongoDB collection `roles` mutated only `permissions` field on targeted role; all other tenant roles untouched.
     - UI table updated reactively in real time without page reload.
     - Verified network tab: exactly 1 fetch executed on load, latency: 48ms.
-  - **Tier 4 (Single Source of Truth & Context Law)**:
+  - **Tier 4 (State Ownership)**:
     - Verified `RoleContext.tsx` consumed via `useRole()`; zero direct component `fetch()` calls.
     - Zero zombie context methods.
   - **Tier 5 (Line-by-Line Audit & Dead Code Purge)**:
@@ -4606,7 +4574,9 @@ The design system exposes a unified set of decorative styling tokens that govern
 > **Applicability:** This document describes a Tailwind-oriented design system profile. Use it when Tailwind is already selected or explicitly requested. For projects using CSS Modules, vanilla CSS, Sass, styled-components, another utility framework or a design-system package, preserve the existing styling architecture and translate only the relevant visual principles. This document does not authorize a framework migration.
 
 
-> **CORE PRINCIPLE**: The user must be WOWED at first glance. Generic, default HTML or basic MVP designs are considered a complete failure. Every project MUST use **Tailwind CSS** as its foundation, paired with rich animations, glowing elements, bespoke typography, and specialized UI components.
+> **Core principle:** Build an interface that helps its intended users complete their real tasks clearly, accessibly, and confidently. A distinctive visual direction is valuable when the brief calls for one. Tailwind, custom fonts, glass effects, 3D, and animation are optional choices, not a quality checklist.
+
+> **How to read this catalogue:** The specific visual recipes below are examples for projects that select this design profile. They do not override the user's requirements, the project's existing design system, accessibility needs, performance constraints, or the [Engineering Excellence Playbook](../modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md). A rule about a selected pattern applies only when that pattern is actually in scope.
 
 ---
 
@@ -4615,36 +4585,13 @@ The design system exposes a unified set of decorative styling tokens that govern
 > **CRITICAL ARCHITECTURAL DIRECTIVE FOR ALL AGENTS & DEVELOPERS**:
 > - **Documentation is an Architectural Blueprint, NOT a Static Template**: All code snippets, color palettes, card layouts, and dummy examples in `Main-docs` exist to define **mechanics, structural rules, and behavioral contracts** (e.g. dynamic `h-dvh` sidebars, floating label transitions, hybrid desktop table vs mobile cards, marquee drag selection math, keyboard event stacks).
 > - **NEVER Blindly Copy Documentation Design**: You must NEVER copy-paste the exact dummy colors, placeholder cards, or generic mock themes verbatim from the documentation into the project.
-> - **Design Apna Banana Hai (Craft Bespoke UI/UX)**: Every application MUST have its own dedicated, bespoke visual identity:
->   1. **Tailored Color Palette**: Curate brand-specific primary, secondary, and accent colors tailored to the client's business domain (e.g. obsidian & emerald for fintech, deep midnight indigo & cyan for cloud SaaS, rich amber & slate for logistics).
->   2. **Distinct Typography Pairing**: Select and configure intentional font pairings from our bespoke font library (e.g. Neofolio + Plus Jakarta Sans, Bierika + Outfit, Nexo Kora + Inter) that express the unique brand personality.
->   3. **Bespoke Component Styling**: Design custom card layouts, hero sections, metric badges, and empty states tailored specifically to the project's actual data models and workflows.
->   4. **WOW-Factor Polish**: Handcrafted micro-animations, glassmorphic depths, and glowing hover states that blow the user away at first glance.
+> - **Design for this product:** Where a product has a visual identity, preserve and apply it. When a new visual direction is requested, ground the palette, typography, components, and content hierarchy in the audience, product subject, and workflows. Do not add visual effects that compete with task clarity or accessibility.
 
-### 🏷️ 0.1 Bespoke Logo & Real Favicon Suite Mandate (Never Leave Default Icons!)
+### 🏷️ 0.1 Product Branding and Favicon Assets (When Needed)
 
-> **MANDATORY BRANDING RULE**:  
-> Leaving the default framework favicon (e.g. Next.js black/white triangle `favicon.ico`, Vite bird icon, React atom, or empty browser globe) or using generic plain unstyled text for a company logo is considered **AN UNACCEPTABLE DESIGN FAILURE**.
+For a public-facing branded product, provide the logo and browser/app icons needed by its platforms. An internal tool, prototype, API, or unbranded project may not need a full asset suite. Follow the selected framework's supported formats and the brand's actual light/dark behavior.
 
-1. **Bespoke Logo Requirements**:
-   - Every application MUST feature a high-end, custom-crafted brand Logo:
-     - **Full Logo (`variant="full"`)**: Scalable vector brand glyph mark + stylized brand wordmark using one of our bespoke fonts (e.g. Neofolio, Nexo Kora, Bierika, or Clash Display) for the Topbar, Auth cards, Landing page hero, and Footer.
-     - **Compact Icon / Glyph (`variant="icon"`)**: Square or circular emblem for the collapsed `h-dvh` sidebar rail, mobile header, and PWA launcher.
-     - **Dual Theme Support**: Logo must automatically adapt or pop across dark and light modes using glowing gradients, SVG filters, or clean monochrome contrasts.
-2. **Complete Favicon Suite Requirements**:
-   - The developer / agent must create a real, crisp, bespoke Favicon suite placed in `/public` or via Next.js metadata (`app/icon.tsx`):
-     - `favicon.ico`: Multi-resolution (16x16, 32x32, 48x48) clean icon.
-     - `icon.svg`: Crisp vector icon with glowing gradients.
-     - `apple-touch-icon.png`: 180x180 px high-res icon for iOS home screen bookmarks and Safari tab bars.
-     - `icon-192.png` & `icon-512.png`: PWA Android / Chrome manifest icons.
-     - `site.webmanifest`: Linked with project brand theme colors.
-3. **Design Quality Bar**:
-   - Whether handcrafted directly in SVG code, designed with modern geometry, or generated using image/vector tools—the logo and favicon **MUST BE TOP-NOTCH, REAL, AND STATE-OF-THE-ART**. No blurry, generic, or stock icons are permitted!
-4. **The Mandatory Canva Refinement Workflow**:
-   - If programmatic SVGs or initially generated logos/favicons do not meet ultra-premium, crisp visual standards, the developer/agent MUST leverage **Canva** (or guide the workflow in Canva) to design, polish, and export clean, high-resolution transparent vector/PNG brand marks:
-     - Full Brand Logo (`variant="full"`) with bespoke typography.
-     - Compact Glyph / Favicon (`512x512` master, `180x180` Apple touch icon, and multi-res `favicon.ico`).
-   - Mediocre, misaligned, or blurry brand assets are strictly forbidden from entering production.
+Choose a complete favicon/PWA asset suite only when the deployment targets and product features use those formats. Canva and other design tools are optional workflows, not project requirements. Verify asset clarity at the sizes and backgrounds where users will see them.
 
 ---
 
@@ -4659,9 +4606,9 @@ Tailwind CSS (v3 / v4) is used by this design profile. Do not migrate an existin
 
 ## 🔠 2. Typography & Bespoke Fonts
 
-Never use default system serif/sans-serif. Always configure expressive display fonts and ultra-clean interface fonts:
-- **Display & Headings**: **Neofolio**, **Nexo Kora**, **Bierika**, **OSIRIS**, or **Clash Display**.
-- **Body & UI**: **Plus Jakarta Sans**, **Outfit**, or **Inter**.
+Choose typefaces for the product's tone, reading comfort, language coverage, loading cost, and existing brand. System fonts are valid when they fit. The following fonts are examples, not a required shortlist:
+- **Display & Headings**: Neofolio, Nexo Kora, Bierika, OSIRIS, or Clash Display.
+- **Body & UI**: Plus Jakarta Sans, Outfit, or Inter.
 - Typography hierarchy in Tailwind:
   - `h1`: `text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white`
   - `h2`: `text-2xl lg:text-3xl font-bold tracking-tight text-slate-800 dark:text-slate-100`
@@ -4673,7 +4620,7 @@ Never use default system serif/sans-serif. Always configure expressive display f
 
 ## 💎 3. Glassmorphism & Hover Glow Cards
 
-All card and surface elements should feel tactile, frosted, and alive:
+Optional glass-card example for a product whose visual language benefits from this treatment:
 
 ```tsx
 <div className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white/70 dark:bg-slate-900/60 backdrop-blur-xl p-6 shadow-sm hover:shadow-glow-sky hover:border-sky-400/40 transition-all duration-300 hover:-translate-y-1">
@@ -4685,20 +4632,18 @@ All card and surface elements should feel tactile, frosted, and alive:
 
 ## ⚡ 4. Animations: Framer Motion, GSAP & Free 3D Models
 
-1. **Framer Motion**:
-   - Mandatory for all modals, slideovers, dropdown popups, and toast notifications.
-   - Use `AnimatePresence` for exit animations.
+1. **Motion library**: Use the project's existing motion tools or native CSS when motion improves feedback or understanding. Framer Motion is one option for React; it is not mandatory. Exit animation APIs are optional and must not delay meaningful feedback or block interaction.
 2. **GSAP & ScrollTrigger**:
    - For scroll-driven storytelling, parallax sections, and complex timeline sequences.
-3. **Three.js & High-Fidelity 3D Models (Mandatory Parts Audit & Inspection Standard)**:
-   - **Explicit User Opt-In**: Three.js 3D scenes are enabled only with user confirmation.
-   - **The High-Quality 3D Model Law**: Every 3D model used in the application—whether procedural in code or imported from verified free/CC0 web sources—**must be an exceptionally high-quality, complete 3D model with high-precision parameters**. Low-poly accidental defaults or unverified crude assets are strictly forbidden.
-   - **Mandatory Parts Decomposition**: The developer/agent must systematically decompose the model into its individual sub-parts, meshes, and bone nodes:
+3. **Three.js & 3D models (only when a spatial interaction serves the product)**:
+   - **Scope**: Include a 3D scene when the product brief or task calls for spatial interaction and it serves the user. A direct user request is sufficient; otherwise do not add 3D as decoration by default.
+   - Choose model fidelity and inspection depth for the user task, target devices, accessibility, and measured rendering budget. Use assets whose license permits the intended use; free/CC0 is one possible source, not the only permitted one.
+   - Inspect individual meshes, pivots, materials, and bones when they affect the interaction or model correctness:
      - Audit every part's geometry, world coordinates, pivot alignment, scale $(1, 1, 1)$, and surface normals.
      - Verify PBR materials (`roughness`, `metalness`, `envMapIntensity`, soft shadows, and power-of-two textures).
    - **3D Staging & Inspection Tools**: Pre-inspect and validate models in the **Three.js Editor** (`threejs.org/editor`) or our built-in `<ThreeModelInspector />` component before deploying.
-   - **Rigorous Animation Instructions**: Scroll-driven storytelling (via GSAP ScrollTrigger), exploded-view choreography, and camera dollies must strictly follow exact geometric keyframe instructions.
-   - **Sourcing & Performance Budgets**: Exclusively use 100% free/CC0 models (`.glb` with Draco compression from Kenney, Three.js examples, Sketchfab CC0) or procedural geometry. Desktop polycount $\le 100\text{k}$ triangles; draw calls $\le 40$; strictly dispose GPU buffers on unmount.
+   - **Animation specification**: For complex motion, define the intended states, trigger, timing, camera or object movement, interaction, reduced-motion behavior, and fallback at the level needed for a reliable implementation.
+   - **Performance**: Set device-appropriate asset, polygon, draw-call, and memory budgets for the actual experience. Dispose GPU resources on teardown. The linked 3D architecture is an implementation reference, not a requirement to introduce WebGL.
    - **Master Architecture**: Cross-referenced with [`design-system/THREEJS_3D_MODEL_ARCHITECTURE_AND_INSPECTION_SYSTEM.md`](./THREEJS_3D_MODEL_ARCHITECTURE_AND_INSPECTION_SYSTEM.md).
 
 ---
@@ -4715,38 +4660,28 @@ Integrate high-quality vector and interactive animated icons:
 
 ---
 
-## 📝 6. Input Component Rule: Floating Labels (No Placeholders!)
+## 📝 6. Form Labels and Input Guidance
 
-All form fields must use custom Floating Label components (see [`DESIGN_ARCHITECTURE.md`](./DESIGN_ARCHITECTURE.md)):
-- **Text Inputs**: Centered label floats to top border outline on focus or when value exists.
-- **Textareas**: First-line aligned label floats to top border on focus.
-- **Select Dropdowns**: Google Forms style centered label with zero premature placeholder text.
+Every input needs an accessible name and clear instructions where they help. Use a persistent visible label or an equivalent accessible labeling pattern; placeholders may illustrate an example but should not replace the label. Floating labels are optional and should be checked for readability, zoom, focus, error states, and small viewports.
 
 ---
 
 ## 🖱️ 7. Interactive Elements & Layout Guardrails
 
-1. **Mandatory `cursor-pointer`**: Every button, link, tab, clickable table row, and dropdown trigger must have `cursor-pointer`.
+The following are selectable patterns, not universal layout requirements. Keep interactive targets discoverable and operable with pointer, touch, and keyboard input. Apply the layout best suited to the product and established platform conventions.
+
+1. **Pointer affordance**: Where the platform uses a pointer cursor, apply it to pointer-interactive elements. Preserve the correct semantic control and keyboard behavior; a cursor style does not make a non-semantic element accessible.
 2. **Custom Sleek Scrollbars**: Styled with thin dimensions and semi-transparent thumb.
 3. **Fixed Resizable Sidebar (Desktop)**:
    - Position: `fixed top-0 left-0`.
    - Height: `h-dvh` (Dynamic viewport height).
    - Resizable width handle with drag listener and `localStorage` memory.
 4. **Toast Notifications**: Interactive animated toasts with hover-to-pause and glowing status borders.
-5. **Mobile Public Pages Navigation (Fixed Bottom Bar & Strict No-Sidebar)**:
-   - On mobile viewports (`< 1024px`), public/marketing pages **MUST NEVER render a sidebar or sidepanel drawer**.
-   - Fixed bottom tab bar (`fixed bottom-0`) with 3-4 primary links (Home, Explore, Orders) + a mandatory "More" (`...`) link that slides open a native-style bottom sheet drawer for auxiliary links.
+5. **Mobile navigation**: Choose tabs, top navigation, drawers, or another pattern based on user tasks, information architecture, platform conventions, and viewport behavior. A fixed bottom bar and "More" drawer are examples, not defaults.
 6. **Mobile Dashboard Navigation (Floating Bottom-Center "Menu" Pill & Dual Close Controls)**:
-   - On mobile dashboards, navigation is triggered via a floating bottom-center obsidian glass pill with the label `"Menu"` (Vercel-inspired bespoke design).
-   - **Dual Close Controls**: Opening the sidebar morphs the bottom floating pill into `"Close"` with an animated 'X', while the open sidebar header also features a dedicated top 'X' close button. Clicking either control or the backdrop dismisses the drawer.
+   - A compact menu button that opens a navigation drawer is one dashboard option. Provide an obvious close path, suitable focus handling, and backdrop behavior when a backdrop is used.
 7. **Zero-Bar, Zero-Icon Top-Hold Draggable Modals & Popups**:
-   - Universal draggable support across all centered modal dialogs, entity forms, and confirmation boxes on desktop.
-   - **Strict Zero-Bar & Zero-Icon Mandate**: No dedicated drag titlebar or extra header strip is created, and zero move/grip icons (such as 6-dot grips or 4-way arrows) are displayed.
-   - **Top-Hold Grip Zone**: Users click and hold anywhere along the top region/header of the modal (top `48px-64px`) to drag.
-   - **Cursor Feedback**: Displays `cursor-grab` on hover and `cursor-grabbing` while held (`select-none`).
-   - **Interactive Isolation**: Clicks on inner controls (such as the '✕' close button, tabs, or input fields) are safely excluded from drag events (`closest('button, a, input, textarea, select')`).
-   - **Viewport Edge Clamping**: Window coordinates are clamped continuously to prevent modals from dragging off-screen.
-   - **Mobile Adaptation**: On mobile viewports (`< 768px`), modals remain fixed/centered or bottom sheets to prevent scroll conflicts.
+   - Draggable dialogs are an optional desktop interaction. If used, provide an accessible drag handle, keep the dialog reachable within the viewport, and prevent drag gestures from stealing input interactions. On touch devices, avoid gesture conflicts and select a layout that fits the content.
 8. **Apple macOS 3D Genie Origin-Morph & Button Absorb Standard**:
    - Cross-referenced with master specification [`design-system/APPLE_GENIE_ORIGIN_MORPH_SYSTEM.md`](./APPLE_GENIE_ORIGIN_MORPH_SYSTEM.md).
    - Contextual modals, forms, dropdowns, and confirmation boxes emerge from the exact coordinates of the clicked button (3D Genie unfold).
@@ -4754,24 +4689,19 @@ All form fields must use custom Floating Label components (see [`DESIGN_ARCHITEC
 
 ---
 
-## 🎬 8. Premium Button Animation System (100 Hover & 100 Task Presets)
+## 🎬 8. Optional Button Animation Catalogue (100 Hover & 100 Task Presets)
 
 Cross-referenced with master specification [`design-system/PREMIUM_BUTTON_ANIMATION_SYSTEM.md`](../design-system/PREMIUM_BUTTON_ANIMATION_SYSTEM.md), [`design-system/TASK_ANIMATED_BUTTONS_SYSTEM.md`](./TASK_ANIMATED_BUTTONS_SYSTEM.md), and [`design-system/ROW_CARD_DELETE_DUSTBIN_ANIMATION.md`](./ROW_CARD_DELETE_DUSTBIN_ANIMATION.md).
 
-1. **The 100 Hover + 100 Task Presets Standard**:
-   - Universal central animation registry supporting 100 unique hover interactions and 100 unique task-specific action animations across the entire application.
-   - Governed by a **9-State Finite State Machine** (`idle`, `hover`, `pressed`, `loading`, `processing`, `success`, `error`, `cancelled`, `reset`).
-2. **Universal Ban on Boring Circle Spinners**:
-   - Never use generic loading circles (e.g. `animate-spin` simple ring borders) on interactive action buttons across Public pages, CMS, or Dashboards.
-   - Action buttons must render **Task-Specific Micro-Animations** representing what the button actually does (paper planes for messages, shredders for deletion, cash register printouts for invoices, chip reader for card payments, satellite beams for publishing).
+1. **Animation catalogue**: The 100 hover and 100 task-specific presets are optional references. Select an animation only when it communicates state or action more clearly than a simple, accessible indicator.
+2. **Loading feedback**: A spinner, progress bar, inline label, skeleton, or no indicator may fit depending on duration and task. Keep status truthful, accessible, and non-blocking.
 3. **The Minimum Cycle & Looping Law**:
    - Slow API calls: Animation continuously loops smoothly without jitter.
-   - Fast API calls: Ongoing animation cycle **must run to 100% completion**; never abruptly truncate or snap.
-4. **Strict Post-Animation Toast Execution**:
-   - Toast notifications must only be displayed **AFTER** the button's animation cycle and success/error morph finish completely.
+   - When a request completes, reflect the real result promptly. Motion may settle gracefully, but must not delay success/error feedback, allow duplicate submits, or conceal the final data state.
+4. **Success and error feedback**: Communicate a result as soon as the operation outcome is known. A decorative animation may continue only if it does not delay, obscure, or contradict that result.
 5. **The Universal Hover Animation System Across 9 Categories**:
    - Cross-referenced with [`design-system/MASTER_HOVER_ANIMATION_SYSTEM.md`](./MASTER_HOVER_ANIMATION_SYSTEM.md).
-   - Hover animations are mandatory across all 9 UI categories: Buttons, Links, Cards, Table Rows, Nav Tabs, Form Inputs, Media Assets, Status Badges, and Tooltip/Accordions.
+   - Hover effects are optional and apply only to devices and components where they improve feedback. Do not make hover the sole way to reveal information or operate a control.
 
 
 ---
@@ -9694,31 +9624,32 @@ const IdleTowerIcon = () => (
 
 # Master Architecture: Task-Specific Animated Buttons System
 
+> **APPLICABILITY**: This is an optional animation catalogue, not a requirement for every action button. Use the existing control pattern, a text/progress indicator, a spinner, or no animation when it communicates status best. Preset names, durations, sounds, success copy, and visual effects are illustrative and must be adapted to the real product state.
+>
+> Show an accessible and truthful success or error as soon as the result is known. Animation may continue only when it does not delay meaningful feedback, obscure the result, or block a reasonable next action. Preserve entered data on failure, honor reduced motion, and ensure important state is available without motion.
+>
 > **EXPANDED MASTER SPECIFICATION**:  
 > For the comprehensive enterprise catalog containing **100 Unique Hover Presets**, **100 Unique Task Presets**, the **9-State Finite State Machine**, and the central component architecture, see:  
 > 🔗 **[`design-system/PREMIUM_BUTTON_ANIMATION_SYSTEM.md`](../design-system/PREMIUM_BUTTON_ANIMATION_SYSTEM.md)**.
 >
-> **CORE MANDATE**: Generic, boring circle loading spinners (e.g. `animate-spin` circular borders) on action buttons are **STRICTLY PROHIBITED** across all applications—whether on Public Marketing Pages, CMS Studio, Dashboard Tables, Modals, or Drawers.
+> **OPTIONAL PATTERN**: A task-specific animation can add context when it helps users understand progress. Do not prohibit a simple spinner or other established feedback pattern when it fits better.
 >
-> Every interactive action button that triggers an asynchronous API call or complex client task MUST display a **Task-Specific Micro-Animation** directly representing the nature of that task.
+> Do not add motion to every asynchronous action. Select feedback that fits the task, duration, and user's device and accessibility needs.
 >
-> 👑 **THE SYNCHRONIZATION LAW**:
-> 1. If the API response takes longer than the animation cycle, the animation **seamlessly loops** without stuttering.
-> 2. If the API responds faster than the animation cycle (e.g. 150ms response on a 1000ms animation), the animation **MUST complete its full ongoing cycle gracefully** before transitioning.
-> 3. Toast notifications **MUST ONLY trigger AFTER the animation and completion morph finish completely**—never mid-flight!
+> **Feedback and motion**:
+> 1. If work takes time, keep the pending state truthful and non-blocking; animation may loop if that helps.
+> 2. If the operation resolves during motion, announce and show its real result promptly. A decorative cycle may finish in the background only if it does not delay feedback or interaction.
+> 3. Toasts or inline status must reflect the API result promptly; never report success based on animation completion alone.
 
 ---
 
-## 🚫 1. The Zero-Boring-Spinner Law ("No Generic Circular Loaders")
+## ✨ 1. Optional Task-Specific Motion Patterns
 
-### 1.1 The UX Psychological Problem with Generic Spinners
-Generic circle spinners provide zero task context:
-- They make every action feel like a dull system lag rather than purposeful computation.
-- They fail to reinforce user agency or give visual feedback on what the system is physically executing (e.g., printing an invoice, sealing an envelope, compressing a file, routing a webhook).
-- When buttons simply show a spinning ring, users perceive the application as an off-the-shelf template.
+### 1.1 Match feedback to the action
+A task-specific animation may make progress easier to understand when it fits the user's task and the product's visual language. A spinner, progress indicator, text status, or no motion may be clearer for other actions.
 
-### 1.2 The Task-Specific Animation Standard
-Every button click must deliver a bespoke, delightfully animated micro-story:
+### 1.2 Illustrative animation ideas
+Select, adapt, or skip these patterns:
 - **Download PDF**: The document icon folds, passes under a laser scanline, and drops into a physical tray.
 - **Send Email**: The envelope flaps open, folds into a sleek paper jet, and accelerates forward with a supersonic vapor trail.
 - **Delete Record**: The trash bin lid flips open, the target record crumples into a ball, drops into the bin, and the lid snaps closed with a gentle shudder.
@@ -9727,63 +9658,38 @@ Every button click must deliver a bespoke, delightfully animated micro-story:
 
 ---
 
-## ⏱️ 2. The Animation Synchronization & Timing Contract
+## ⏱️ 2. Optional Progress Motion and Result Timing
 
-### 2.1 The Two-Phase Lifecycle & Minimum Cycle Math
+### 2.1 Separate the Operation Result from Decorative Motion
 
-Every animated button interaction operates on a strict mathematical timing contract governed by:
-- $T_{cycle}$: The fundamental natural duration of one full animation loop (typically 800ms – 1200ms).
-- $T_{api}$: The actual network latency and server response time.
-- $T_{morph}$: The terminal success or error morph transition (typically 350ms – 500ms).
+Choose any loop or transition duration for visual quality and the target device. Treat these values as animation settings only; they must not define when an operation succeeds, fails, or becomes actionable.
 
 ```mermaid
 stateDiagram-v2
     [*] --> Idle: User views button
     Idle --> Animating: User clicks button (t = 0)
     
-    state Animating {
-        [*] --> CycleExecution: Start task vector motion
-        CycleExecution --> CheckAPIDone: Cycle completes (T_cycle)
-        CheckAPIDone --> CycleExecution: API still pending (Loop next cycle)
-        CheckAPIDone --> GracefulExit: API already resolved
-    }
-    
-    Animating --> MorphSuccess: API OK & current cycle completed
-    Animating --> MorphError: API Failed & current cycle completed
-    
-    MorphSuccess --> FireSuccessToast: Morph transition finishes (T_morph)
-    MorphError --> FireErrorToast: Morph transition finishes (T_morph)
-    
-    FireSuccessToast --> Settled: Settle to idle or locked state
-    FireErrorToast --> Idle: Return to retryable idle state
+    Animating --> Success: API confirms success; show result promptly
+    Animating --> Error: API reports failure; show result promptly
+    Success --> Idle: Optional visual transition settles independently
+    Error --> Idle: Keep recovery available
 ```
 
 ### 2.2 Case A: Slow API Response ($T_{api} > T_{cycle}$)
-- The task-specific micro-animation loops smoothly with zero visual stutter at cycle seams.
-- Loop count $N = \lceil T_{api} / T_{cycle} \rceil$.
-- When the API resolves during cycle $N$, the animation continues running until the exact completion of cycle $N$.
+- A suitable pending animation may loop while the operation remains active. Keep an accessible textual or announced pending state as needed.
+- When the API resolves, show the real outcome promptly; do not wait for the current cycle to finish.
 
 ### 2.3 Case B: Fast API Response ($T_{api} < T_{cycle}$)
-- If the API call completes in 180ms, but $T_{cycle} = 1000\text{ms}$, the system calculates the remaining time:
-  $$\Delta t_{\text{remainder}} = T_{cycle} - (T_{api} \pmod{T_{cycle}})$$
-- The system **waits $\Delta t_{\text{remainder}}$** before triggering the success morph.
-- **The animation is never abruptly cut off, snapped, or aborted.**
+- If an API call completes while motion is running, the state changes promptly to the confirmed success or error. Transition or stop motion gracefully when useful; never delay the outcome solely to finish an animation.
 
-### 2.4 The Post-Animation Toast Trigger Guarantee
-> ⚠️ **STRICT ARCHITECTURAL RULE**:
-> Toast notifications (`toast.success()`, `toast.error()`, etc.) **MUST NEVER** be invoked inside the API promise callback immediately upon HTTP resolution.
->
-> Doing so causes the toast to pop into view while the button is still in mid-animation, breaking the visual narrative and confusing the user.
->
-> The toast trigger callback must be executed **strictly after**:
-> 1. The full animation cycle has completed.
-> 2. The terminal success/error morph animation ($T_{morph}$) has completed.
+### 2.4 Outcome Notification
+Send an inline status or toast as soon as the API outcome is known, and keep it available to assistive technology. Do not derive success or error from an animation. A visual transition may accompany the outcome but must not delay, hide, or contradict it.
 
 ---
 
 ## 🛠️ 3. Reusable React Core Implementation
 
-### 3.1 The Universal Synchronization Hook (`useTaskAnimationSync.ts`)
+### 3.1 A Non-Blocking Task Status Hook (illustrative)
 
 ```typescript
 // src/hooks/useTaskAnimationSync.ts
@@ -9792,86 +9698,51 @@ import { useState, useRef, useCallback } from 'react';
 export type TaskStatus = 'idle' | 'animating' | 'success' | 'error';
 
 interface TaskAnimationOptions<TData> {
-  cycleDuration?: number;    // Duration of one complete animation loop in ms (default: 1000ms)
-  morphDuration?: number;    // Duration of completion morph in ms (default: 400ms)
   onSuccess?: (data: TData) => void;
   onError?: (error: unknown) => void;
-  onSuccessToast?: (data: TData) => void; // Guaranteed to fire AFTER animation finishes
+  onSuccessToast?: (data: TData) => void; // Called promptly after operation confirmation
   onErrorToast?: (error: unknown) => void;
 }
 
-export function useTaskAnimationSync<TData = any>(options: TaskAnimationOptions<TData> = {}) {
-  const {
-    cycleDuration = 1000,
-    morphDuration = 400,
-    onSuccess,
-    onError,
-    onSuccessToast,
-    onErrorToast,
-  } = options;
+export function useTaskAnimationSync<TData = unknown>(options: TaskAnimationOptions<TData> = {}) {
+  const { onSuccess, onError, onSuccessToast, onErrorToast } = options;
 
   const [status, setStatus] = useState<TaskStatus>('idle');
-  const startTimeRef = useRef<number>(0);
   const isExecutingRef = useRef<boolean>(false);
 
   const execute = useCallback(
-    async (taskPromise: Promise<TData>): Promise<TData | undefined> => {
+    async (task: () => Promise<TData>): Promise<TData | undefined> => {
       if (isExecutingRef.current) return;
 
       isExecutingRef.current = true;
       setStatus('animating');
-      startTimeRef.current = performance.now();
-
-      let taskResult: TData | undefined = undefined;
-      let taskError: unknown = null;
-      let isSuccess = false;
-
+      let outcome: { ok: true; data: TData } | { ok: false; error: unknown };
       try {
-        taskResult = await taskPromise;
-        isSuccess = true;
-      } catch (err) {
-        taskError = err;
-        isSuccess = false;
+        outcome = { ok: true, data: await task() };
+      } catch (error) {
+        outcome = { ok: false, error };
       }
 
-      // Compute elapsed execution time
-      const elapsed = performance.now() - startTimeRef.current;
-      
-      // Calculate remaining duration required to complete the current cycle gracefully
-      const remainderInCycle = cycleDuration - (elapsed % cycleDuration);
-      const waitTime = remainderInCycle === cycleDuration ? 0 : remainderInCycle;
-
-      // Allow the active animation cycle to complete 100%
-      if (waitTime > 0) {
-        await new Promise((resolve) => setTimeout(resolve, waitTime));
+      setStatus(outcome.ok ? 'success' : 'error');
+      try {
+        if (outcome.ok) {
+          onSuccess?.(outcome.data);
+          onSuccessToast?.(outcome.data);
+          return outcome.data;
+        }
+        onError?.(outcome.error);
+        onErrorToast?.(outcome.error);
+        return undefined;
+      } finally {
+        // The lock tracks only the actual operation, never animation duration.
+        isExecutingRef.current = false;
       }
-
-      // Transition to terminal morph state
-      setStatus(isSuccess ? 'success' : 'error');
-
-      // Wait for the terminal morph transition to complete
-      await new Promise((resolve) => setTimeout(resolve, morphDuration));
-
-      // Trigger user-defined callbacks and STRICTLY DEFERRED toasts
-      if (isSuccess) {
-        onSuccess?.(taskResult as TData);
-        onSuccessToast?.(taskResult as TData);
-      } else {
-        onError?.(taskError);
-        onErrorToast?.(taskError);
-      }
-
-      // Reset execution lock
-      isExecutingRef.current = false;
-      
-      return taskResult;
     },
-    [cycleDuration, morphDuration, onSuccess, onError, onSuccessToast, onErrorToast]
+    [onSuccess, onError, onSuccessToast, onErrorToast]
   );
 
   const reset = useCallback(() => {
-    setStatus('idle');
-    isExecutingRef.current = false;
+    if (!isExecutingRef.current) setStatus('idle');
   }, []);
 
   return {
@@ -9905,10 +9776,10 @@ export interface TaskAnimatedButtonProps {
   idleIcon: ReactNode;
   animatingVector: ReactNode; // Bespoke task-specific motion graphics
   successIcon?: ReactNode;
-  onClick: () => Promise<any>;
+  onClick: () => Promise<unknown>;
   cycleDuration?: number;
-  onSuccessToast?: (data: any) => void;
-  onErrorToast?: (error: any) => void;
+  onSuccessToast?: (data: unknown) => void;
+  onErrorToast?: (error: unknown) => void;
   variant?: 'primary' | 'secondary' | 'destructive' | 'glass' | 'emerald';
   className?: string;
   disabled?: boolean;
@@ -9932,7 +9803,6 @@ export const TaskAnimatedButton: React.FC<TaskAnimatedButtonProps> = ({
   disabled = false,
 }) => {
   const { status, isLoading, isSuccess, isError, execute } = useTaskAnimationSync({
-    cycleDuration,
     onSuccessToast,
     onErrorToast,
   });
@@ -9940,7 +9810,7 @@ export const TaskAnimatedButton: React.FC<TaskAnimatedButtonProps> = ({
   const handleClick = async (e: React.MouseEvent) => {
     e.preventDefault();
     if (disabled || isLoading) return;
-    await execute(onClick());
+    await execute(onClick);
   };
 
   // Variant styling
@@ -10044,6 +9914,8 @@ export const TaskAnimatedButton: React.FC<TaskAnimatedButtonProps> = ({
 ---
 
 ## 🌟 4. The 30 Master Task-Specific Animated Button Specifications
+
+The per-action names, timing, animation triggers, sounds, and example success copy below are creative references. Where a recipe says "fired after" a motion beat, that is optional visual sequencing only; never delay the true operation status or its accessible notification until the animation ends.
 
 Below are the 30 concrete, real-world task buttons designed across Public Marketing, Billing/Checkout, CMS Studio, Automations, Asset Management, and Dashboard Security.
 
@@ -10728,15 +10600,15 @@ Unlike standard action buttons that resolve purely in-place, table row and card 
 
 ---
 
-## 🔒 7. Verification Checklist & Enforcement
+## 🔒 7. Optional Verification Prompts
 
-Before approving any UI button implementation, audit against these 6 non-negotiable checks:
-1. [ ] **No Generic Spinner**: Does the button use a task-specific vector motion instead of a spinning circle?
+Use applicable prompts when this pattern is in use; they are not a universal gate:
+1. [ ] **Status Fit**: Does the progress pattern suit the action and expected duration?
 2. [ ] **Natural Looping**: If the network request is intentionally delayed (throttled to 3G / 3000ms), does the animation loop fluidly without jump cuts?
-3. [ ] **Cycle Completion Integrity**: If the network request resolves instantaneously (e.g. 50ms mock), does the animation play to the full completion of its active cycle instead of instantly aborting?
-4. [ ] **Post-Animation Toast**: Is the toast notification strictly delayed until after the animation cycle and terminal morph transition finish?
-5. [ ] **Confirmation & Dustbin Sequence**: For table row/card deletions, does the flow strictly follow: Modal Confirm -> In-Modal Task Loop -> Success Toast -> Modal Close -> Dustbin slides in from right -> Fabric Fold -> State Cleanup?
-6. [ ] **Context-First Integration**: Is the button action bound directly to its respective model context method (e.g. `useProgram().deleteProgram`), leaving component state clean and unified?
+3. [ ] **Outcome Timing**: Does the user receive success or failure promptly when the operation resolves, even if motion is still settling?
+4. [ ] **Motion Independence**: Can users understand the state and continue appropriately when reduced motion is enabled or animation is skipped?
+5. [ ] **Destructive Action**: Is deletion authorized and confirmed when appropriate, and shown as complete only after the operation succeeds?
+6. [ ] **State Ownership**: Does the action follow the selected project's API and state ownership pattern?
 
 
 ---
@@ -15127,7 +14999,10 @@ export function FloatingInput({ label, id, value, onChange, error, ...props }) {
 ---
 
 ### INP-6: Search Autocomplete with Debounced Suggestions
-- **Visual Description**: Search input that displays an animated loading spinner, recent search history chips, and highlighted matching keywords in real-time.
+- **Visual Description**: Search input that can show recent-search chips, matching-term highlights, and a subtle pending indicator when it fits the product's visual language. Motion is optional and must respect reduced-motion preferences.
+- **Behavior**: Return at most five suggestions in the order the user expects (for example, newest-first for a latest-activity search or relevance-first for a catalog). Debounce requests when needed and cancel or ignore stale responses so earlier keystrokes cannot overwrite newer results.
+- **Accessibility**: Keep input focus stable; support arrow-key movement, Enter to select, Escape to dismiss, visible focus styling, and clear loading, no-results, and error states. Announce suggestions and their count using the framework's accessible combobox/listbox pattern.
+- **Security**: Suggestions must be scoped to records the current user may access before they are returned. Never rely on a client-side filter to hide unauthorized results.
 
 ---
 
@@ -21121,7 +20996,9 @@ List the delivered outcomes, files changed, important decisions, exact verificat
 
 # Module Specification: Optimistic Rapid-Click Batching & Debounced Network Settlement Engine
 
-> **PURPOSE**: Eliminates the "Double-Click Network Storm" and "Frozen Disabled Button" dilemma across all high-frequency interactive controls (pagination skipping, cart quantity steppers, carousel slide traversal, like/reaction bursts, zoom steppers, and tri-state sorting). Combines 0ms instantaneous optimistic visual feedback with a 300ms settling quiet window and `AbortController` cancellation so only the final destination state hits the network.
+> **APPLICABILITY**: This is an optional interaction pattern for suitable high-frequency controls such as pagination, preview navigation, or a replaceable quantity selection. Local feedback may be rendered promptly, followed by a configurable settling window; the 300ms examples are starting points to measure, not universal timings. `AbortController` cancels client-side waiting but does not guarantee that server work stopped.
+>
+> Do not apply request coalescing to payments, deletion, publishing, or other durable/non-idempotent actions unless the server protocol explicitly preserves each intended operation (for example, with idempotency keys and clear reconciliation). For optimistic changes, define rollback, stale response, conflict, and failure behavior. This module does not promise that only one request reaches the server.
 
 ---
 
@@ -21150,10 +21027,12 @@ In modern web applications, users frequently click interactive controls rapidly:
 ```
 
 ### The Solution: The Optimistic Rapid-Click Settler
-1. **0ms Immediate Local Feedback**: On every click, the local visual counter (e.g. `1 ➔ 2 ➔ 3 ➔ 4`) updates instantly without waiting for network responses.
-2. **300ms Settling Window (Quiet Period)**: A timer resets on every rapid tap. While the user is actively clicking, zero network requests are dispatched.
-3. **Single Settled Network Dispatch**: Once 300ms elapses without further clicks, a **single network request** fires for the final destination (Page 4 or Qty 5).
-4. **`AbortController` Active Cancellation**: If a previous network request is still in-flight when a new click burst begins, it is immediately aborted to prevent out-of-order race conditions.
+1. **Prompt local feedback**: When behavior is safely replaceable, reflect the user's selection without waiting for a round trip; mark pending state truthfully.
+2. **Configurable settling window**: A timer can coalesce rapid navigation/selection changes. Choose the duration from interaction testing and workload.
+3. **Settled request**: Dispatch the current target after the quiet period when the product semantics permit coalescing; preserve prior durable operations when they matter.
+4. **Best-effort client cancellation**: Abort or ignore obsolete client requests and also protect against stale responses. Do not assume aborting a request rolls back server-side work.
+
+The request counts and timings in the sequence diagram and recipes below describe illustrative scenarios. A previous request may already have reached the server before cancellation. Do not use these examples for durable writes unless the endpoint's idempotency and reconciliation contract preserves all intended changes.
 
 ---
 
@@ -21447,7 +21326,7 @@ export function DataTablePagination({ currentPage, totalPages, onPageChange }: P
 
 ### 4.2 Recipe 2: Cart & Order Item Quantity Stepper (`CartQuantityStepper.tsx`)
 
-Clicking `+` 5 times in 500ms shows quantity `1 ➔ 2 ➔ 3 ➔ 4 ➔ 5` instantaneously. Only a single `PATCH /api/cart` request is sent with `{ quantity: 5 }`.
+In this illustrative cart interaction, clicking `+` updates the selected quantity promptly and sends the current desired quantity after a configurable quiet period. Actual request count depends on timing and in-flight requests; the server remains responsible for validating stock, price, authorization, and safe update semantics.
 
 ```tsx
 // components/cart/CartQuantityStepper.tsx
@@ -21669,13 +21548,13 @@ export function SortableColumnHeader({ columnKey, label, initialDirection = "NON
 
 ---
 
-## 🛡️ 5. Verification & Anti-Pattern Checklist
+## 🛡️ 5. Optional Verification Prompts
 
-- [x] **Zero Frozen Disabled States**: Buttons remain fully clickable during rapid multi-click sequences; visual state updates in 0ms.
-- [x] **Zero Network Storms**: 4 rapid clicks fire strictly 1 network request, eliminating 75% of wasteful backend queries.
-- [x] **Zero Out-of-Order Race Conditions**: Previous requests are cancelled via `AbortController` before the settled request fires.
-- [x] **Automatic Error Rollback**: If the settled server request fails, the hook automatically rolls back to the last confirmed server value.
-- [x] **Universal Portability**: Identical hook powers Pagination, Cart Quantity, Slides, Zoom, Sorts, and Like Bursts.
+- [ ] **Interaction Fit**: Does coalescing preserve the meaning of the user's inputs and actions?
+- [ ] **Concurrency**: Can stale responses, server work after client abort, and concurrent updates be reconciled safely?
+- [ ] **Failure Recovery**: Does the UI restore or explain the last confirmed state after failure?
+- [ ] **Data Integrity**: Are durable actions protected by server-side idempotency and explicit reconciliation where needed?
+- [ ] **Scope**: Is the pattern used only for workflows whose semantics support it?
 
 
 
@@ -21687,7 +21566,7 @@ export function SortableColumnHeader({ columnKey, label, initialDirection = "NON
 
 # Module Specification: Extreme Low-Bandwidth & Slow Network Performance Optimization Engine
 
-> **PURPOSE**: Defines the definitive, production-grade architecture to make websites load and feel instantaneous on 2G, 3G, and unstable mobile connections. Enforces the 5 Pillars of Low-Bandwidth Speed: Adaptive Network-Aware Image Delivery, Server-Side Streaming with Projection Pruning, Offline-First Persistent SWR Caching, 80KB Initial JavaScript Budget, and Graceful Visual Auto-Degradation (disabling heavy 3D canvases, video loops, and unnecessary prefetching).
+> **PURPOSE**: Provides optional techniques for improving user experience on slow networks and constrained devices. Select them after identifying the users, workload, network profile, browser support, privacy needs, and operational cost. The code, byte counts, savings, latency, and quality figures in this document are illustrative examples, not guaranteed results or universal budgets. Measure the target deployment before adopting a budget or architecture.
 
 ---
 
@@ -21703,10 +21582,10 @@ In developing regions and mobile environments, users frequently experience:
 ┌────────────────────────────────────────────────────────────────────────┐
 │               THE 5 PILLARS OF EXTREME LOW-BANDWIDTH SPEED             │
 ├────────────────────────────────────────────────────────────────────────┤
-│ 1. Adaptive Network-Aware Images (WebP/AVIF + 20-char BlurHash LQIP)   │
-│ 2. Streaming SSR + Database Projection Pruning (Shell in < 50ms)       │
-│ 3. Offline-First Stale-While-Revalidate (SWR) Persistent Cache (0ms)   │
-│ 4. 80KB Initial JavaScript Budget & Self-Hosted Font Subsetting        │
+│ 1. Adaptive Images and Placeholders (choose formats and LQIP as useful)  │
+│ 2. Server Rendering/Streaming and Purposeful Data Selection             │
+│ 3. Offline/Cache Behavior when Product Semantics Allow It                │
+│ 4. Measured JavaScript, Font, Image, and Media Budgets                   │
 │ 5. Graceful Auto-Degradation & Manual "Data Saver" UI Toggle           │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -21838,7 +21717,7 @@ export function DataSaverPill() {
 ## 🖼️ 3. Pillar 2: Adaptive Image Pipeline & BlurHash Placeholders
 
 ### 3.1 Automatic Upload Transcoding & BlurHash Generation
-When an image is uploaded in the CMS or products, the server immediately converts it to modern WebP/AVIF (80% size savings) and generates a compact 20-character BlurHash string stored in MongoDB.
+When image uploads and a server-side media pipeline are in scope, the server can create appropriate responsive formats and placeholders. Conversion formats, quality, storage, and size savings depend on the source media and target devices; measure before and after for the actual library and content.
 
 ```typescript
 // lib/media/imageOptimizer.ts
@@ -21960,8 +21839,8 @@ export function AdaptiveImage({ asset, alt, width, height, className = "", prior
 
 ## ⚡ 4. Pillar 3: Streaming SSR & MongoDB Projection Pruning
 
-### 4.1 Strict Database Projection (90% Smaller JSON)
-Never fetch full database documents on listing endpoints. A product document might contain 15KB of audit logs, customer reviews, and specifications. Projection prunes it to 400 bytes!
+### 4.1 Select Only Data Needed by the Operation
+For listing endpoints, select fields needed by the response and its business rules. Avoid transferring large unrelated fields when they are not needed, but include data required for authorization, filtering, sorting, and correct behavior. The size reduction depends on the actual records and projection.
 
 ```typescript
 // lib/products/getProducts.ts
@@ -21970,7 +21849,7 @@ import { db } from "@/lib/db";
 export async function getLightweightProductList(tenantId: string, page = 1, limit = 20) {
   const skip = (page - 1) * limit;
 
-  // 🚀 STRICT PROJECTION: Only fetch what the screen physically renders
+  // Select fields needed for the response and its behavior.
   const products = await db.product.findMany({
     where: { tenantId, status: "PUBLISHED" },
     select: {
@@ -21987,7 +21866,7 @@ export async function getLightweightProductList(tenantId: string, page = 1, limi
           dimensions: true,
         },
       },
-      // ❌ EXCLUDED: descriptionHtml, reviews, vendorNotes, changelog, variants
+      // Large unrelated fields can be fetched separately when needed.
     },
     skip,
     take: limit,
@@ -21998,7 +21877,7 @@ export async function getLightweightProductList(tenantId: string, page = 1, limi
 ```
 
 ### 4.2 React Server Component (RSC) Streaming with `<Suspense>`
-The HTML shell, navigation bar, and skeleton cards reach the user's browser in `< 40ms` over 3G. The database results stream into the open HTTP connection when ready without blocking TTFB.
+With a suitable server-rendering setup, a Suspense boundary can let the server send shell and fallback content while slower data work continues. Actual response and rendering times depend on the application, network, cache state, and backend; measure them against the product's targets.
 
 ```tsx
 // app/products/page.tsx
@@ -22011,7 +21890,7 @@ export const dynamic = "force-dynamic";
 export default function ProductsPage() {
   return (
     <main className="max-w-7xl mx-auto px-4 py-8">
-      {/* 🚀 Shell renders in 35ms! */}
+      {/* The shell can render while the data section is pending. */}
       <div className="mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight">Our Catalog</h1>
         <p className="text-sm text-zinc-500">Fast, streamlined shopping</p>
@@ -22028,9 +21907,9 @@ export default function ProductsPage() {
 
 ---
 
-## 💾 5. Pillar 4: Offline-First Persistent SWR Cache (IndexedDB)
+## 💾 5. Pillar 4: Optional Persistent Cache (IndexedDB)
 
-Eliminates network round-trips completely on repeat page visits and back/forward navigation.
+For data whose freshness and privacy rules allow it, a persistent cache can reuse a valid local response and optionally revalidate it. It does not guarantee offline availability or eliminate all network requests; define expiration, invalidation, tenant/user isolation, and stale-data behavior before enabling it.
 
 ```typescript
 // lib/cache/offlineSwrStorage.ts
@@ -22084,7 +21963,9 @@ export const offlineSwrStorage = {
 
 ---
 
-## 📦 6. Pillar 5: 80KB Initial JS Budget & Self-Hosted Font Subsetting
+## 📦 6. Optional JavaScript and Font Budgets
+
+Use bundle analysis and field data to set a budget that fits the product, framework, feature set, and supported devices. The historical values and savings in this section are examples only. Do not remove user-needed functionality or locale/glyph coverage just to hit a generic byte limit.
 
 ### 6.1 Font Subsetting & `font-display: swap`
 Default Google Web Fonts contain 1,000+ glyphs (Cyrillic, Greek, Vietnamese) totaling 300KB+. We subset the font to basic Latin (English/Urdu numerals) dropping font size to **22KB**.
@@ -22119,7 +22000,9 @@ export const RevenueChartLazy = dynamic(
 
 ---
 
-## 🚀 7. Auto-Degradation Rules Matrix
+## 🚀 7. Optional Adaptive Delivery Examples
+
+The savings shown below are illustrative scenario values, not expected or guaranteed results. Confirm content quality, accessibility, data-saving behavior, and user choice against the real implementation.
 
 | Component / Feature | High-Speed 4G/WiFi Mode | Low-Bandwidth / 2G / Data Saver Mode | Bandwidth Savings |
 | :--- | :--- | :--- | :--- |
@@ -22128,17 +22011,17 @@ export const RevenueChartLazy = dynamic(
 | **Catalog Product Images** | 80% Quality AVIF (1200px) | 55% Quality WebP (600px) + instant BlurHash LQIP | **-75% (200KB ➔ 45KB)** |
 | **Next.js Link Prefetching** | Full prefetch on hover | Prefetching disabled (`prefetch={false}`) | **-80% wasted network requests** |
 | **Database Listing Queries** | Standard JSON | Strict projection pruning (removes heavy audit/reviews) | **-88% (400KB ➔ 48KB)** |
-| **Repeated Page Views** | Fresh network round-trip | Instant 0ms render from IndexedDB SWR cache | **-100% transfer on repeat** |
+| **Repeated Page Views** | Fresh network round-trip | Show a valid local cached response while refreshing when product semantics allow it | Measure transfer and staleness |
 
 ---
 
-## 🛡️ 8. Verification & Performance Budget Checklist
+## 🛡️ 8. Verification and Product-Specific Performance Budgets
 
-- [x] **Core Web Vitals Pass**: LCP $< 1.8\text{s}$, CLS $= 0.00$, FID / INP $< 80\text{ms}$ on simulated 3G throttled profiles.
-- [x] **Strict 80KB Initial JavaScript Gate**: First Load JS shared by all chunks strictly $\le 85\text{KB}$.
-- [x] **Zero White-Screen Layout Shifts**: BlurHash placeholders hold exact aspect ratio before image bytes arrive.
-- [x] **Automatic 2G/Save-Data Downgrade**: Videos and 3D canvases smoothly degrade without user intervention.
-- [x] **Edge Wire Compression**: Brotli (`br`) and Gzip enabled on all Next.js API routes and asset servers.
+- [ ] **Choose relevant user-experience metrics**: For web pages, use current field/lab measurement guidance for LCP, INP, and CLS; segment data appropriately and set product acceptance goals. These are not local API response-time targets.
+- [ ] **Choose a bundle/media budget from the actual feature set and supported devices**; document how the budget is measured and reviewed.
+- [ ] **Verify stable layout and loading states** for the media used by this product; placeholders and skeletons are optional implementation choices.
+- [ ] **Use data-saving or degraded modes only when useful and predictable**, with clear user controls where appropriate.
+- [ ] **Enable transport compression through the selected platform where supported** and confirm it does not break caching, streaming, or content negotiation.
 
 
 ---
@@ -24396,6 +24279,277 @@ export class PayPalAdapter implements IPaymentProvider {
 ---
 
 
+<a id="file-modules-search-and-seo-system-md"></a>
+## 📄 Specification: `modules/SEARCH_AND_SEO_SYSTEM.md`
+
+# Search and SEO System
+
+This optional module covers two related but separate capabilities: public-page discoverability in external search engines, and search inside a product. Load only the parts the product needs. A brochure site may need public SEO without an internal search box; a private dashboard may need internal search without public indexing.
+
+## 1. Choose the applicable system
+
+| Product need | Use | Do not add by default |
+|---|---|---|
+| Public pages should be discoverable in web search | Public SEO guidance in Section 2 | SEO directives on private dashboard data |
+| A small site or app needs a few suggestions | Bounded autocomplete in Section 3 and the existing UI recipe | Boolean grammar or a separate search cluster |
+| People search large, changing, or multi-faceted data | Index and ranking design in Sections 4–6 | A fixed vendor, database, cache, or latency target |
+| Users explicitly need query operators | The optional Boolean grammar in Section 4 | Parsing every query as a programming language |
+
+## 2. Public SEO is not access control
+
+Apply public SEO only to pages the owner intends to publish and index. Use the existing CMS fields for page titles, descriptions, Open Graph previews, and canonical URL configuration where they fit the product. Emit metadata in the server-rendered document when the framework supports it; avoid depending on client-only changes for essential page metadata.
+
+- Use a canonical URL when duplicate or variant URLs need a preferred public URL. Keep redirects, sitemap entries, and canonical signals consistent.
+- Use `robots.txt` to manage crawler access, not to protect private pages. A blocked page can still have its URL discovered. Use authentication for private content; use `noindex` when a crawlable page should not appear in results.
+- Generate a sitemap when it helps the site, such as for a large, complex, new, or media-rich public site. A sitemap is a discovery hint, not a guarantee of crawling, indexing, or ranking.
+- Add structured data only when it accurately describes visible page content and is useful for the page type. Do not fabricate review, product, or organization facts.
+- Keep titles and descriptions accurate and useful. Do not promise a ranking position or treat repeated keywords as an SEO algorithm.
+- The CMS `keywords` field can remain for internal or other integrations, but do not present the HTML meta-keywords tag as a Google ranking or indexing factor.
+- Do not expose authenticated search results, tenant data, private route names, or user-specific pages through public metadata or sitemaps.
+
+Google Search Central explains that `robots.txt` controls crawling rather than reliably hiding URLs, that `noindex` requires crawler access to the page, and that sitemaps may help larger or more complex sites without guaranteeing indexing. See [robots.txt guidance](https://developers.google.com/search/docs/crawling-indexing/robots/intro), [blocking indexing with `noindex`](https://developers.google.com/search/docs/crawling-indexing/block-indexing), [sitemaps](https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview), [canonicalization](https://developers.google.com/search/docs/crawling-indexing/canonicalization), and [supported meta tags](https://developers.google.com/search/docs/crawling-indexing/special-tags).
+
+## 3. Small search and autocomplete
+
+For a compact dataset or a small suggestion box, begin with the application's existing database and search capabilities. Choose fields, matching behavior, and ordering from the product task. An autocomplete may return up to five suggestions; specify whether the user expects newest items, best text matches, or another order. Do not silently call relevance-ranked suggestions “latest.”
+
+- Debounce keystrokes when requests would otherwise be wasteful, cancel or ignore stale requests, and cap the suggestion count.
+- Support keyboard navigation, Enter to choose, Escape to close, focus visibility, and an announced result count or state where appropriate.
+- Provide distinct loading, empty, error, and success states. Avoid exposing a result count or suggestion that leaks records the current user cannot view.
+- A subtle transition or loading indicator is optional. Respect reduced-motion settings and keep the input usable while motion runs.
+- Avoid unbounded substring scans and unindexed filters on large tables. Inspect the actual query plan and database capabilities before changing the storage or search architecture.
+
+The existing [Search Autocomplete with Debounced Suggestions](../design-system/03_UI_COMPONENTS_LIBRARY.md#inp-6-search-autocomplete-with-debounced-suggestions) is the visual starting point; it is a pattern, not a mandatory style.
+
+## 4. Optional Boolean query syntax
+
+Add Boolean operators only when users search a sufficiently large or complex set of records and need explicit combinations. Ordinary storefront search, a one-table admin filter, or a small public site usually does not need this syntax.
+
+If enabled, start with a small, documented grammar:
+
+```text
+Query      := OrExpression
+OrExpression  := AndExpression (OR AndExpression)*
+AndExpression := UnaryExpression (AND UnaryExpression)*
+UnaryExpression := NOT UnaryExpression | Primary
+Primary    := WORD | QUOTED_PHRASE | ( Query )
+```
+
+Operator words are case-insensitive. Precedence is `NOT`, then `AND`, then `OR`; parentheses override precedence. Require explicit `AND` and `OR` in the first version rather than guessing at implicit operators. Quoted phrases match as one phrase. Unsupported syntax should return a clear validation message instead of being reinterpreted as raw query text.
+
+Example: `"fraud detection" AND (analytics OR payments) AND NOT "test data"`.
+
+Implementation rules:
+
+1. Tokenize with a bounded parser and produce a typed abstract syntax tree (AST). Never use `eval`, execute a user-supplied regular expression, or concatenate raw query text into SQL, Mongo filters, or a search-service expression.
+2. Allowlist searchable fields and operators. Limit query bytes, token count, nesting depth, result count, and execution time. Reject malformed or excessively complex expressions.
+3. Translate AST nodes through parameterized database queries or the selected search client's structured query API. Keep the parser separate from vendor-specific query translation.
+4. For protected or tenant-scoped data, apply authentication, authorization, and the applicable tenant/resource constraints before matching, counting, highlighting, or returning results. Public and single-tenant search should use only the controls its data boundary requires; never fetch protected global results and filter them in the browser.
+5. Escape highlighted text before rendering it as HTML. Redact sensitive query text from logs and scope caches by every result-affecting authorization or query dimension that exists in the product.
+
+## 5. Ranking, indexing, and database cost
+
+Select the ranking that matches user intent. A “latest” feed normally sorts by a trusted timestamp with a stable tie-breaker; a catalog or knowledge search may rank text relevance first and use recency only as a secondary signal. Explain this choice in the feature plan.
+
+- Index fields that are actually searched, filtered, joined, and sorted. Prefer a small set of useful compound indexes over indexing every column.
+- Use query-plan inspection and representative data to find full scans, excessive sorting, and costly count operations. Paginate large result sets with the pagination strategy supported by the existing stack.
+- Measure request latency and database load at realistic data size and concurrency. Set a per-product target from user expectations and observed baselines; never promise generic “5 ms” or “10 ms” results.
+- Add caching only when repeated requests justify it. Cache keys must include the authorization and query dimensions that affect results; define invalidation and acceptable staleness.
+- Consider a dedicated inverted-index search service and asynchronous index sync only after database-native search misses the measured target or the data volume/write pattern justifies the operational cost.
+- Keep the existing [high-scale search/CQRS example](./ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md) as an optional reference. It is not a default architecture or a performance guarantee.
+
+## 6. Motion and visual references
+
+Select motion by task and current design language. Login-form transitions belong only to products with authentication; tab-indicator and slot-reel motion belongs only where it clarifies navigation; 3D previews belong only where spatial product or place information helps the user decide; booking motion belongs only to a booking workflow. Do not install every effect in every website.
+
+Before adding a new choreography from an external reference, inspect the actual video or a sufficiently complete set of screenshots. If only a title, caption, or thumbnail is available, record it as an unverified lead and do not invent timing, easing, states, or visual mechanics. Once selected, use the existing [Animation QA](../quality/ANIMATION_QA.md), preserve keyboard access and final data state, honor reduced motion, and provide an appropriate lightweight fallback for constrained devices.
+
+## 7. Existing references
+
+- Public CMS metadata defaults: [CMS Engine](./CMS_ENGINE.md#23-website-details-studio--global-brand-cascading).
+- High-scale feed and inverted-index patterns: [Advanced System Designs](./ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md).
+- Data table filtering and pagination: [Data Table and Cards System](./DATA_TABLE_AND_CARDS_SYSTEM.md).
+- Search input visual recipe: [UI Components Library](../design-system/03_UI_COMPONENTS_LIBRARY.md).
+- Motion selection and verification: [Animation QA](../quality/ANIMATION_QA.md).
+- 3D performance and fallback patterns: [Three.js 3D Model Architecture](../design-system/THREEJS_3D_MODEL_ARCHITECTURE_AND_INSPECTION_SYSTEM.md) and [Low-Bandwidth Performance](./LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md).
+
+
+---
+
+
+<a id="file-modules-engineering-excellence-playbook-md"></a>
+## 📄 Specification: `modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md`
+
+# Engineering Excellence Playbook
+
+Use this guide to choose the right project skills and documentation for security, UX/design, architecture, clean implementation, performance, planning, and review. It is a workflow and map, not a mandatory technology stack. Keep the detailed blueprints linked below as conditional references.
+
+## 1. Find and select the right skill
+
+“Skill” can mean three different things in this repository. Keep them distinct:
+
+| Kind | What it is | Example | How to use it |
+|---|---|---|---|
+| Installed agent skill | A workflow available to the current agent runtime | `brainstorming`, `systematic-debugging` | Invoke only when its stated trigger applies; follow the current installed version |
+| Website Builder guide | Versioned project documentation in this repository | `RBAC_SECURITY_RULES.md`, `FRONTEND_DESIGN_RULES.md` | Find through `SKILL_MANIFEST.json` or `FILE-MAP.md`; load only the relevant guide |
+| External skill or standard | Public third-party guidance or a technical standard | Vercel `react-best-practices`, OWASP Cheat Sheets | Treat as a source to evaluate, not as installed instructions or a universal rule |
+
+Do not tell the user an external skill is installed unless it is present in the agent's actual skill inventory. Do not install, clone, execute, or copy an external skill just because it was found. For a candidate skill, inspect its publisher, exact version or commit, license, complete instructions, scripts and lifecycle hooks, tools/network/filesystem access, dependencies, update history, and conflicts with the target project's rules. Keep only source-attributed summaries and links here.
+
+## 2. End-to-end workflow
+
+### Step 1: Frame the outcome
+
+- Identify who uses the product, what they are trying to do, and the observable result that would make the change useful.
+- Record constraints, assumptions, non-goals, affected workflows, data and permissions, and acceptance criteria.
+- Ask a question only if the answer materially changes architecture, security, cost, user-visible behavior, or irreversible data operations; otherwise state a reversible assumption.
+- Keep security assessment in every task. Add controls only when the product has the relevant risk or feature.
+
+Use [Intent and Scope](../engines/INTENT_AND_SCOPE.md), [Project Intelligence](../engines/PROJECT_INTELLIGENCE.md), and [Brainstorming](#4-installed-agent-skills-and-their-use).
+
+### Step 2: Inspect the real project
+
+- Read the current skill map and contract before proposing implementation details.
+- Identify the actual framework, language, runtime, package manager, design system, data store, build/test commands, deployment constraints, and working-tree changes.
+- Trace the requested behavior through its UI, API, state, data, permissions, jobs, and external services. Record unknowns instead of filling them in from a template.
+- For an existing project, preserve its conventions and useful behavior; plan migrations or refactors only when the requested outcome requires them.
+
+Use [Existing Project Retrofit](./EXISTING_PROJECT_RETROFIT_ENGINE.md), [Project Intelligence](../engines/PROJECT_INTELLIGENCE.md), and [Execution Contract](../EXECUTION_CONTRACT.md).
+
+### Step 3: Review security boundaries
+
+Sketch the relevant actors, entry points, assets, trust boundaries, and data flows. Ask what an attacker, mistaken user, compromised dependency, or failing integration could do. For higher-risk changes, use a threat model and prioritize the review accordingly.
+
+- Validate untrusted data at trusted boundaries; encode output for its destination and bind database queries rather than concatenating user text.
+- Enforce authentication and authorization on the server for protected operations. Apply tenant/resource scoping inside reads, writes, counts, exports, caches, and background jobs where those scopes exist.
+- Protect secrets and sensitive data in storage, transport, logs, errors, analytics, and backups according to the product's data classification.
+- Consider abuse controls such as rate limits, idempotency, upload limits, timeouts, and audit logs where the exposed operation can be abused.
+- Select established authentication, cryptography, session, and password-hashing libraries; avoid inventing primitives or fixed response-time promises.
+- Use a risk-matched tool/manual review. Record findings with evidence and severity, plus the surfaces that were not checked. No checklist or scan proves zero vulnerabilities.
+
+Authentication, RBAC, multi-tenancy, rate limiting, WAFs, extra caches, and security infrastructure are conditional. A marketing page without accounts still receives a relevant review of forms, third-party scripts, content management, and deployment boundaries; it does not automatically receive a login system.
+
+Use [Core Security Rule](../rules/CORE_DIRECTIVE.md), [RBAC Security](../rules/RBAC_SECURITY_RULES.md) when accounts/roles exist, and OWASP's [Secure Product Design](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html), [Threat Modeling](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html), and [Secure Code Review](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html) guidance.
+
+### Step 4: Design around user tasks
+
+- Start with the real user's top task and the information or decision they need. Choose content hierarchy, navigation, form structure, and visual direction to make that task understandable.
+- Preserve the existing product's visual language unless a redesign is requested. Use design references for mechanics and inspiration; select only the pattern that fits this screen and audience.
+- Specify success, loading, empty, error, disabled, offline, conflict, and permission-denied states when applicable. Make destructive actions understandable and recoverable where possible.
+- Use semantic controls, visible keyboard focus, keyboard operation, accessible names, labels, useful errors, sufficient contrast, responsive reflow, and reduced-motion support. Follow the project's required accessibility target; use WCAG 2.2 and the ARIA Authoring Practices Guide as references.
+- Ask whether a user test, prototype, or browser inspection would settle an important usability question. Do not use decoration, 3D, animation, glass effects, floating labels, or a specific navigation layout as a substitute for a clear flow.
+
+Use [Frontend Design Rules](../design-system/FRONTEND_DESIGN_RULES.md), [Design Architecture](../design-system/DESIGN_ARCHITECTURE.md), [UI Components](../design-system/03_UI_COMPONENTS_LIBRARY.md), and [Animation QA](../quality/ANIMATION_QA.md). For accessibility standards, see [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) and the [WAI ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/).
+
+### Step 5: Design the system before committing to infrastructure
+
+Write the functional behavior and quality requirements separately. For the qualities that matter to this product, state how they will be observed: security/privacy, correctness, availability, consistency, latency, throughput, accessibility, operability, recovery, cost, and maintainability.
+
+1. Draw the components, trust boundaries, key data flows, and external dependencies.
+2. Identify source-of-truth data, ownership, invariants, API/event contracts, validation, authorization and failure behavior.
+3. Work through normal paths and important failure paths: timeouts, retries, duplicate requests, partial writes, stale data, dependency outages, migrations, and rollback.
+4. Compare the simplest viable design with alternatives. Explain trade-offs and record a short architecture decision when the choice affects future work.
+5. Add indexes, queues, caches, replicas, microservices, CQRS, offline storage, or dedicated search only when requirements or measurements justify their operational cost.
+6. Specify monitoring, alerts, recovery, deployment, migration, and rollback appropriate to the system's risk.
+
+For search features, first separate public SEO from authenticated in-product search. Use ordinary matching or autocomplete for small/simple needs. Add a documented Boolean grammar (`AND`, `OR`, `NOT`, quoted phrases, and parentheses) only when users need those operators; parse into a bounded typed AST, allowlist fields, bind values, and cap query depth/cost. Optimize indexes from actual filters, sorts, query plans, and workload. See [Search and SEO System](./SEARCH_AND_SEO_SYSTEM.md).
+
+Use [Backend Connection Rules](../rules/BACKEND_CONNECTION_RULES.md), [Models and Context Architecture](../rules/MODELS_AND_CONTEXTS_ARCHITECTURE.md), and the optional [Backend Scaling](./BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md) or [High-Scale Patterns](./ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md). AWS [Well-Architected](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html) is a cloud-specific review reference, not a provider-neutral architecture mandate.
+
+### Step 6: Implement small, coherent changes
+
+- Follow local naming, module, error, typing, state, API, and test conventions. Reuse existing abstractions when they fit; avoid both copy-pasted behavior and abstractions created only for hypothetical reuse.
+- Deliver a coherent vertical slice through every required layer rather than disconnected UI or placeholder handlers.
+- Keep input parsing, business rules, persistence, authorization, presentation, and side effects in clear ownership boundaries that match the existing architecture.
+- Make loading, error, cancellation, retry, conflict, and optimistic-update behavior explicit where applicable. Do not report success before the real operation succeeds.
+- Keep code easy to review: direct names, small functions with clear responsibility, minimal branching/state, explicit contracts, and comments that explain non-obvious reasoning rather than restating code.
+- Add or change tests for behavior when the task's instructions and available test setup allow it. If verification is restricted or unavailable, state exactly what was not run; never manufacture results.
+
+Use [Test-Driven Development](#4-installed-agent-skills-and-their-use) when applicable, [Systematic Debugging](#4-installed-agent-skills-and-their-use) for unexpected behavior, and [Testing & Verification](../rules/TESTING_AND_VERIFICATION.md) for project-specific checks.
+
+### Step 7: Optimize from measurements
+
+1. Pick the user-visible or system metric that is actually slow or costly.
+2. Capture a baseline under a representative device, data volume, concurrency, deployment, and network profile.
+3. Profile to find the dominant bottleneck before changing code or adding infrastructure.
+4. Make one targeted change, then compare against the same measurement conditions and protect correctness/security invariants.
+5. Keep the before/after method, sample, result, and remaining uncertainty with the decision.
+
+Avoid arbitrary targets such as a universal local API latency, JavaScript budget, cache hit rate, or database size. Field/lab web metrics such as LCP, INP, and CLS have defined scopes and recommended thresholds; they do not replace product API SLOs. See [Google's Core Web Vitals guidance](https://web.dev/articles/vitals) and load [Low-Bandwidth Performance](./LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md) only when its conditions apply.
+
+### Step 8: Plan work that can be checked
+
+A useful plan names the user outcome, accepted scope, affected contracts/files, dependencies, security and data risks, slices, acceptance criteria, verification commands, rollout/migration/rollback steps, and deferred items. Order slices so each adds an end-to-end behavior without destabilizing unrelated working features. Mark optional examples NOT APPLICABLE when they do not fit.
+
+Use [PLAN_BUILDER.md](../PLAN_BUILDER.md), [Writing Plans](#4-installed-agent-skills-and-their-use), and [Existing Project Retrofit](./EXISTING_PROJECT_RETROFIT_ENGINE.md).
+
+### Step 9: Review against the request and evidence
+
+Review the full diff against the original request and baseline. Trace shared callers and contracts; inspect data mutations and migrations; review authorization and sensitive-data paths; check usability states, accessibility and responsive behavior; consider performance effects; and match verification evidence to changed behavior. Report findings with severity, file/line, evidence, impact, and a concrete fix. Distinguish `PASS`, `FAIL`, `NOT RUN`, `NOT CONFIGURED`, `NOT APPLICABLE`, and `BLOCKED`; missing evidence is not a pass.
+
+Use [Independent Reviewer](../engines/INDEPENDENT_REVIEWER.md), [Requesting Code Review](#4-installed-agent-skills-and-their-use), and [Verification Before Completion](#4-installed-agent-skills-and-their-use). A security-focused diff review is useful for changed risk-sensitive code, not as a substitute for product threat modeling or UX review.
+
+## 3. Skill routing map
+
+| Need | Local installed skill | Website Builder source | External source to consider |
+|---|---|---|---|
+| Clarify goals and design before building | `brainstorming` | `EXECUTION_CONTRACT.md`, `DISCOVERY_QUESTIONNAIRE.md` | Anthropic `frontend-design` for visual direction |
+| Plan multi-step work | `writing-plans` | `PLAN_BUILDER.md`, `rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md` | None required |
+| Keep implementation scoped and traceable | `executing-plans` | `modules/EXISTING_PROJECT_RETROFIT_ENGINE.md` | None required |
+| Write behavior safely | `test-driven-development` when permitted | `rules/TESTING_AND_VERIFICATION.md` | Vercel React rules only for React/Next.js |
+| Diagnose failures | `systematic-debugging` | `rules/TESTING_AND_VERIFICATION.md` | Framework's official debugging docs |
+| Maintain security | No dedicated general web-app security skill is currently installed | `rules/CORE_DIRECTIVE.md`, `rules/RBAC_SECURITY_RULES.md`, relevant subsystem rule | OWASP; NIST for digital identity/password requirements |
+| Improve UX/design | No dedicated frontend design skill is currently installed | `design-system/FRONTEND_DESIGN_RULES.md`, `DESIGN_ARCHITECTURE.md`, component recipes | Anthropic `frontend-design`; W3C WCAG/APG; Vercel web-design guidance |
+| Design for scale/reliability | No dedicated provider-neutral system-design skill is currently installed | `modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md`, `ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md` | AWS Well-Architected only for AWS workloads |
+| Improve performance | `verification-before-completion` for evidence | `modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`, `modules/SEARCH_AND_SEO_SYSTEM.md` | Vercel React rules only for React/Next; Web Vitals for web UX |
+| Review changes and receive feedback | `requesting-code-review`, `receiving-code-review` | `engines/INDEPENDENT_REVIEWER.md`, retrofit Stage 5 | Trail of Bits differential review for security-focused diffs |
+| Read public GitHub/platform content | `agent-reach` (read-only) | `design-system/08_SOURCES_AND_REFERENCES.md` | Use public pages/repositories; never infer video visuals from captions |
+
+This map describes the local skills available when it was reviewed; the runtime's current skill list is authoritative if installation changes.
+
+## 4. Installed agent skills and their use
+
+These are local process skills, not Website Builder modules. Paths below are Windows examples for this development environment; use the active runtime's skill directory elsewhere.
+
+| Installed skill | How it helps in this workflow |
+|---|---|
+| `using-superpowers` | Checks and invokes relevant skills before acting; establishes skill-first workflow |
+| `brainstorming` | Resolves material product/approach questions before design and implementation |
+| `writing-plans` | Turns accepted requirements into dependency-aware implementation steps |
+| `executing-plans` | Carries an approved plan forward with a progress ledger |
+| `test-driven-development` | Applies red/green/refactor when tests are authorized and the change is testable |
+| `systematic-debugging` | Reproduces unexpected behavior, traces the root cause, and verifies the fix |
+| `requesting-code-review` / `receiving-code-review` | Requests an independent review and evaluates feedback with evidence |
+| `verification-before-completion` | Requires fresh evidence for claims about builds, tests, fixes, and completion |
+| `using-git-worktrees` | Isolates implementation when the workspace and user-approved flow allow it |
+| `agent-reach` | Reads public platform content; it is read-only and does not replace security or design judgment |
+
+## 5. External skills and references reviewed
+
+The following public agent-skill sources were inspected as guidance references, not installed. Their scope comes from their publishers and does not make them a general security certification:
+
+| Source | Useful method | Scope limit |
+|---|---|---|
+| [Anthropic `frontend-design`](https://github.com/anthropics/skills/blob/main/skills/frontend-design/SKILL.md) | Ground the visual direction in the subject, audience, and brief; make intentional choices rather than generic templates | Visual design guidance; pair it with user-task, accessibility, browser, and project-stack checks |
+| [Vercel `agent-skills`](https://github.com/vercel-labs/agent-skills) — `react-best-practices`, `web-design-guidelines`, `composition-patterns` | Prioritized React/Next performance, UI review, and component composition references | Publisher- and framework-specific; do not carry React rules into unrelated stacks |
+| [Trail of Bits `differential-review`](https://github.com/trailofbits/skills/tree/main/plugins/differential-review) | Risk-first review of code diffs, history, changed-call blast radius, and concrete security scenarios | Security-focused diff review; not greenfield system design or general UX review |
+
+These are candidates to revisit when their source, version, license, scope, and maintenance status are checked. Discovery/search ranking is not a trust signal. Do not run repository scripts as part of reading a skill.
+
+## 6. Authoritative technical references
+
+- [OWASP Secure Product Design](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Product_Design_Cheat_Sheet.html), [Threat Modeling](https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html), [Secure Code Review](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html), and [Authentication](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
+- [NIST SP 800-63B, Revision 4](https://pages.nist.gov/800-63-4/sp800-63b.html): digital identity requirements, including password length and composition requirements for the covered verifier/CSP context. Do not misstate it as a universal law for every product.
+- [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/) and [WAI ARIA Authoring Practices Guide](https://www.w3.org/WAI/ARIA/apg/): accessibility outcomes and common widget interaction patterns.
+- [Google Core Web Vitals](https://web.dev/articles/vitals): field-oriented web loading, responsiveness, and visual stability metrics; not a generic API benchmark.
+- [AWS Well-Architected Framework](https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html): trade-off questions for AWS workloads; AWS-specific, not an implementation mandate.
+
+Detailed reference index and review date: [Sources and References](../design-system/08_SOURCES_AND_REFERENCES.md).
+
+
+---
+
+
 <a id="file-modules-advanced-system-designs-and-high-scale-patterns-md"></a>
 ## 📄 Specification: `modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md`
 
@@ -24972,21 +25126,21 @@ export class H3RideEngine {
 
 ---
 
-## 🔍 5. Sub-10ms Full-Text Search Acceleration & CQRS
+## 🔍 5. High-Scale Full-Text Search Acceleration & CQRS (Optional)
+
+This is an optional scale-up pattern, not the default search architecture. Use it only after profiling shows that the existing database search cannot meet a measured product target and the operational cost is justified. The example below uses MongoDB, Redis, and Meilisearch; other stacks should use their native capabilities or suitable equivalents. Latency depends on workload and deployment and is never guaranteed by this diagram.
 
 ### 5.1 The Command Query Responsibility Segregation (CQRS) Architecture
-Directly running `$regex` or `LIKE '%query%'` on primary database collections slows down write transactions and causes high CPU usage.
-- **Write Path (Command)**: MongoDB Primary (Normalized models, ACID transactions, Change Streams).
-- **Read Path (Query)**: Dedicated Inverted-Index Search Cluster (Meilisearch / Elasticsearch) + Redis Prefix Cache.
-- **Synchronization**: MongoDB Change Streams publish document inserts/updates/deletes to Meilisearch in `< 50ms`.
+On large collections, unindexed wildcard scans can consume database resources and interfere with other queries. First inspect the actual query plan and database-native search options. If a separate index is justified:
+- **Write Path (example)**: The product's primary database remains the source of truth.
+- **Read Path (optional)**: A dedicated inverted-index service may handle search; a cache is optional and requires a measured benefit.
+- **Synchronization**: Use the database's supported change feed or an outbox/worker design. Define and monitor acceptable index lag; do not promise a fixed synchronization time.
 
 ```
-[ User Search Input ] ──► [ Redis Prefix Cache ] ──► HIT (<1ms): Return Cached Results
-                                │
-                                └──► MISS ──► [ Meilisearch / Inverted Index ] (<8ms)
+[ User Search Input ] ──► [ Optional Cache ] ──► [ Database-Native or Inverted-Index Search ]
                                                         ▲
-                                                        │ (CDC / Change Stream Sync)
-                                              [ MongoDB Primary Database ]
+                                                        │ (Change Feed / Outbox Sync when needed)
+                                              [ Primary Data Store ]
 ```
 
 ### 5.2 Production Search Acceleration Engine (`lib/search/searchEngine.ts`)
@@ -24996,21 +25150,34 @@ Directly running `$regex` or `LIKE '%query%'` on primary database collections sl
 import Redis from "ioredis";
 import { MeiliSearch } from "meilisearch";
 
-const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379");
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing required environment variable: ${name}`);
+  return value;
+}
+
+const redis = new Redis(requiredEnv("REDIS_URL"));
 const meili = new MeiliSearch({
-  host: process.env.MEILISEARCH_HOST || "http://localhost:7700",
-  apiKey: process.env.MEILISEARCH_API_KEY || "masterKey",
+  host: requiredEnv("MEILISEARCH_HOST"),
+  apiKey: requiredEnv("MEILISEARCH_API_KEY"),
 });
 
 export class SearchAccelerationEngine {
   private static CACHE_TTL = 300; // 5 minutes cache
 
+  // This minimal example is for public/global products. Restricted or tenant data
+  // requires a server-verified access scope in the search request and cache key;
+  // never fetch global hits and post-filter them in the browser.
   static async searchProducts(query: string, page: number = 1, limit: number = 20): Promise<{ results: any[]; tookMs: number }> {
+    if (typeof query !== "string" || query.length > 200) throw new Error("Invalid search query");
+    if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new Error("Invalid page");
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid page size");
+
     const startTime = Date.now();
     const normalizedQuery = query.toLowerCase().trim();
     const cacheKey = `search:prod:${normalizedQuery}:p${page}:l${limit}`;
 
-    // 1. Layer 1: Check Redis Prefix Cache (<1ms)
+    // 1. Check the optional cache; measure it in the target deployment.
     const cached = await redis.get(cacheKey);
     if (cached) {
       return {
@@ -25019,7 +25186,7 @@ export class SearchAccelerationEngine {
       };
     }
 
-    // 2. Layer 2: Fast Inverted-Index Search (<8ms)
+    // 2. Layer 2: Inverted-index search. Measure this service in the target deployment.
     const index = meili.index("products");
     const searchResponse = await index.search(normalizedQuery, {
       offset: (page - 1) * limit,
@@ -31509,6 +31676,7 @@ The **Website Details Studio (`/dashboard/cms/website-details`)** provides a cen
    - Dynamic array of verified social channels (X / Twitter, LinkedIn, Instagram, Facebook, YouTube, GitHub, Discord).
 5. **Global SEO Defaults**:
    - Title template (`%s | Acme Industrial Motors`), default meta description, default OpenGraph social sharing image, and global meta keywords.
+   - **Search-engine scope**: the `keywords` field is retained for CMS or other integrations; do not present an HTML meta-keywords tag as a Google Search ranking or indexing factor. Load [`modules/SEARCH_AND_SEO_SYSTEM.md`](./SEARCH_AND_SEO_SYSTEM.md) for public SEO boundaries and implementation guidance.
 
 ### 23.2 Automatic Cascading Engine (Topbar, Sidebar, Footer)
 By default, the `autoCascadeToShells` policy is active (`true`):
@@ -40594,13 +40762,15 @@ export default function NotFound() {
 
 > **Applicability:** This is a planning template, not a mandatory architecture. Read [EXECUTION_CONTRACT.md](./EXECUTION_CONTRACT.md) first. The Next.js + MongoDB + Tailwind structure below is an example profile only. For an existing project, preserve its actual stack; for a greenfield project, choose each technology from requirements and trade-offs. Mark irrelevant modules NOT APPLICABLE instead of enabling everything.
 
-> **FOR THE AGENT**: When conducting project onboarding or starting a new build, use this guide to compile the user's interview responses into a concrete, executable project directory (`/.project/`).
+> **FOR THE AGENT**: Use this guide as a starting template when project planning benefits from a dedicated `.project/` area. First derive the plan from the user's interview responses, observed repository, and [Engineering Excellence Playbook](./modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md). Preserve an established planning system if the project already has one.
+
+> **Template use rule:** This file contains many examples from a large SaaS profile. Never copy its full directory tree, feature matrix, acceptance criteria, architecture, or six sprint phases as universal requirements. Select only items justified by the product; remove or mark the rest `NOT APPLICABLE` with a short reason. Authentication, RBAC, multi-tenancy, database models, payment, CMS, AI, chat, 3D, sidebars, animations, and named libraries are opt-in capabilities. A small static site may need only content, routing, accessibility, metadata, and deployment notes.
 
 ---
 
 ## 🏗️ The Project Blueprint Directory Structure
 
-Whenever an agent initializes a project, it must create a dedicated project folder at the root:
+When the repository has no suitable planning location, create a dedicated project folder at the root (or the established per-project location in a monorepo):
 
 ```
 <project_root>/
@@ -40616,7 +40786,7 @@ Whenever an agent initializes a project, it must create a dedicated project fold
 
 ## 📄 File 1: `/.project/PLAN.md` Template
 
-The agent must generate `PLAN.md` using the following standardized layout:
+Generate `PLAN.md` from the following adaptable layout. Keep the sections that answer real project questions; omit or mark inapplicable examples instead of leaving speculative features enabled:
 
 ```markdown
 # Project Plan: [Project Name]
@@ -40663,12 +40833,14 @@ The agent must generate `PLAN.md` using the following standardized layout:
 | **Advanced System Designs & Hyper-Scale Patterns** | [Enabled/Disabled] | 20M Likes Buffer, Hybrid Push/Pull Feeds, Millions-Scale Reminders, Uber H3 Hexagonal Rides with Surge Pricing, CQRS Search, and 20 Production System Designs (`modules/ADVANCED_SYSTEM_DESIGNS_AND_HIGH_SCALE_PATTERNS.md`) |
 | **Payment Idempotency & Reconciliation Engine** | [Enabled/Disabled] | Order-bound idempotency keys, Redis Mutex locking, Inquire-Before-Charge (IBC) timeout recovery, dual webhooks + BullMQ poller reconciliation (`modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md`) |
 | **Multi-Storage Polymorphic Media Engine** | [Enabled/Disabled] | Heterogeneous storage (Local, Vercel Blob, Supabase, Firebase, S3/R2, GridFS), presigned uploads, 2MB chunked GridFS streaming for Vercel Free plan, polymorphic `<UnifiedMedia />` resolver (`modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md`) |
-| **Low-Bandwidth & Performance** | When required by measured constraints | 5 Pillars of Low-Bandwidth Speed: Adaptive WebP/AVIF images with BlurHash LQIP, React Server Component streaming (<50ms TTFB), MongoDB projection pruning, IndexedDB offline-first SWR cache, and 80KB JS budget (`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`) |
-| **Optimistic Rapid-Click Batching Engine** | For high-frequency interactions where it fits | 0ms local optimistic UI updates with 300ms settling debounce & AbortController cancellation for pagination, cart quantity steppers, slide carousels, like bursts, and tri-state sorting (`modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`) |
+| **Low-Bandwidth & Performance** | When required by measured constraints | Optional techniques include adaptive images, server rendering/streaming, data projection, carefully scoped caching, and measured asset budgets; choose from evidence (`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`) |
+| **Optimistic Rapid-Click Batching Engine** | For high-frequency interactions where it fits | Optional optimistic updates, debouncing, and request cancellation for interactions whose semantics allow them; define latency and consistency expectations from measurements (`modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`) |
 | **Existing Project Retrofit Engine** | [Enabled/Disabled] | scoped, dependency-aware retrofit with independent review and evidence-based verification (`modules/EXISTING_PROJECT_RETROFIT_ENGINE.md`) |
 | **Screen-Level Genie Trash Bin Deletion** | [Enabled/Disabled] | Kinetic right-edge bin entrance, screen portal elevation via getBoundingClientRect, 3D vacuum siphon drop, and layout glide re-flow (`design-system/APPLE_GENIE_TRASH_BIN_DELETION_SYSTEM.md`) |
 
 ## 4. Acceptance Criteria & Success Metrics
+
+Replace the illustrative criteria below with criteria for this product. Include authentication, authorization, and tenant isolation only when the product uses accounts, roles, or tenants; do not copy criteria that do not apply.
 - [ ] Users can authenticate via configured auth methods.
 - [ ] Auth pages (`/login`, `/signup`, `/forgot-password`, `/reset-password`) feature ZERO demo credentials or quick-login buttons, and implement full bidirectional navigation ergonomics (Login ⇄ Signup ⇄ Forgot Password).
 - [ ] Strict role-based permissions prevent unauthorized page visits and button actions.
@@ -40767,7 +40939,9 @@ Compile project-specific rules selected from `design-system/` (visual design) an
 
 ## 🏃 File 4: `/.project/SPRINTS.md` Template
 
-The agent must structure the implementation plan following the **6-Phase Non-Breaking Phased Architecture** defined in [`rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md`](rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md).
+Structure the implementation plan as dependency-aware slices. The six phases below are examples from a full SaaS build; adapt, merge, reorder, omit, or mark individual capabilities `NOT APPLICABLE` using [`rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md`](rules/EXPERT_ENGINEERING_AND_PHASED_PLANNING_SYSTEM.md) and the project requirements.
+
+> **Sprint checklist rule:** The unchecked items below are a menu of examples, not work that every project must accept. Before copying them into a project plan, keep only relevant deliverables, rewrite them for the chosen stack, and remove or mark inapplicable steps. Do not add account, database, React Context, payment, AI, 3D, or named visual features unless the user's product requires them.
 
 > 🛡️ **THE OPEN-CLOSED PHASED BUILD LAW**:  
 > Every phase should preserve verified working behavior and integrate through the project's established interfaces. Modular files are preferred when they improve cohesion and maintainability; do not split code into new files mechanically or refactor unrelated working code.
@@ -40775,34 +40949,32 @@ The agent must structure the implementation plan following the **6-Phase Non-Bre
 ```markdown
 # Implementation Sprints: [Project Name]
 
-- [ ] **Phase 1: Foundation & Identity Core (Zero-Debt Skeleton)**
+- [ ] **Phase 1: Selected Foundations and Identity (when required)**
   - [ ] Initialize the selected framework/runtime and its native type/config setup.
   - [ ] Configure database connection pool and environment variables template (`.env.example`)
-  - [ ] Scaffold root `/models` and root `/context` directory structure
-  - [ ] Implement minimal robust Auth: User model, password hashing (bcrypt), JWT session cookies, and login/signup handlers with strict Zero-Demo credentials policy and full inter-auth navigation ergonomics
+  - [ ] Add data/state structures appropriate to the selected storage and application architecture
+  - [ ] If accounts are required, integrate the selected identity/session approach and only the required account flows
   - [ ] Mount root navigation shells (Topbar and Sidebar skeleton)
-  - [ ] Verification Gate: User can signup, login, view empty authenticated dashboard, and logout with zero warnings
+  - [ ] Verification Gate: The selected foundation supports the first workflow; include signup/login checks only if accounts are required
 
 - [ ] **Phase 2: Core Domain Purpose & Business Workflows (Functional Minimal Core)**
   - [ ] Define domain models and tenant scoping only when the selected database/product requires them.
-  - [ ] Implement corresponding domain React Contexts in `context/` encapsulating 100% of API calls
-  - [ ] Implement primary REST/Serverless CRUD API routes with strict validation (`POST`, `GET`, `PATCH`, `DELETE`)
+  - [ ] Assign domain API and state ownership using the project's established architecture (React Context is one option)
+  - [ ] Implement required API routes or server actions with relevant validation and authorization
   - [ ] Build functional master data tables and input forms (functional end-to-end before heavy styling)
-  - [ ] Verification Gate: Primary business workflow executes with complete database mutation fidelity
+  - [ ] Verification Gate: Primary workflow reaches the expected persisted state and handles relevant failure paths
 
-- [ ] **Phase 3: Visual Excellence, Design System & Ergonomics**
+- [ ] **Phase 3: User Experience, Design System & Ergonomics (when in scope)**
   - [ ] Implement the selected styling system and design tokens per [`design-system/01_CSS_PROPERTIES_REFERENCE.md`](design-system/01_CSS_PROPERTIES_REFERENCE.md)
-  - [ ] Apply visual effects (Glassmorphism, Frosted Glass, Border Beams, Ambient Mesh) per [`design-system/02_VISUAL_EFFECTS_CATALOGUE.md`](design-system/02_VISUAL_EFFECTS_CATALOGUE.md)
-  - [ ] Scaffold production UI components (Floating Labels, Gated Action Buttons, Feedback Overlays) per [`design-system/03_UI_COMPONENTS_LIBRARY.md`](design-system/03_UI_COMPONENTS_LIBRARY.md) & [`design-system/09_IMPLEMENTATION_RECIPES.md`](design-system/09_IMPLEMENTATION_RECIPES.md)
+  - [ ] Select visual effects and UI patterns only when they suit the product and user tasks; keep accessible semantics and project conventions
   - [ ] Implement card layouts and stacked decks (Fan-Out, 3D Tilt, Bento Grids) per [`design-system/04_CARDS_AND_CARD_STACKS_LIBRARY.md`](design-system/04_CARDS_AND_CARD_STACKS_LIBRARY.md)
   - [ ] Configure keyframes, transitions, and scroll animations per [`design-system/05_ANIMATIONS_CATALOGUE.md`](design-system/05_ANIMATIONS_CATALOGUE.md)
   - [ ] Structure full page sections per [`design-system/06_WEBSITE_SECTIONS_LIBRARY.md`](design-system/06_WEBSITE_SECTIONS_LIBRARY.md) and industry archetypes per [`design-system/07_WEBSITE_DESIGN_PATTERNS.md`](design-system/07_WEBSITE_DESIGN_PATTERNS.md)
-  - [ ] Build resizable `h-dvh` Sidebar, mobile bottom navigation bar with drawer, and dashboard floating glass menu pill
-  - [ ] Enforce mobile responsive standard: zero horizontal overflow (`overflow-x: hidden`) and minimum `44x44px` touch targets
-  - [ ] Verification Gate: Visual review passes on Desktop (`1440px`), Tablet (`768px`), and Mobile (`390px`)
+  - [ ] Select navigation and layout patterns from the product's information architecture and supported devices
+  - [ ] Verification Gate: Review representative supported viewports and relevant keyboard, accessibility, and motion states
 
-- [ ] **Phase 4: Advanced Subsystems Expansion (Modular Plug-ins)**
-  - *(Note: All subsystems built in dedicated new files; zero modification to core domain tables)*
+- [ ] **Phase 4: Additional Product Capabilities (when required)**
+  - *(Choose file boundaries and integration points that fit the existing architecture; avoid universal no-edit rules.)*
   - [ ] Subsystem A: Omni-Chat & Socket.IO (`modules/CHAT_AND_COMMUNICATION_SYSTEM.md`) + Lightweight Concurrency (`modules/CHAT_LIGHTWEIGHT_CONCURRENCY_AND_COMPRESSION.md`)
   - [ ] Subsystem B: Autonomous AI Copilot with Voice Waveforms & Confirmation Gates (`modules/AI_ASSISTANT_AND_COPILOT_SYSTEM.md`)
   - [ ] Subsystem C: Next-Gen CMS Engine & 2D Vector Canvas with Knife Tool (`modules/CMS_ENGINE.md`)
@@ -40812,27 +40984,24 @@ The agent must structure the implementation plan following the **6-Phase Non-Bre
   - [ ] Subsystem G: Keyboard Shortcuts Engine (`modules/SHORTCUT_KEYS_SYSTEM.md`)
   - [ ] Subsystem H: Three.js 3D Model Architecture, Parts Inspection & Anatomy Engine (`design-system/THREEJS_3D_MODEL_ARCHITECTURE_AND_INSPECTION_SYSTEM.md`)
   - [ ] Subsystem I: 24/7 Autonomous AI Lead Responder, Auto-Guide & Booking/Order Engine (`modules/AUTONOMOUS_AI_LEAD_RESPONDER_AND_BOOKING_SYSTEM.md`)
-  - [ ] Verification Gate: Each modular subsystem functions smoothly and interacts strictly via context hooks
+  - [ ] Verification Gate: Each selected capability has clear ownership, failure behavior, and appropriate interfaces
 
-- [ ] **Phase 5: Sovereign Security, Biometrics & Hardening**
-  - [ ] Enforce granular Role-Based Access Control (`<resource>:<action>`) across UI buttons and API endpoints
-  - [ ] Implement custom AI Face Recognition biometrics (128-d vector embeddings)
+- [ ] **Phase 5: Security Review and Risk Controls**
+  - [ ] Review relevant actors, trust boundaries, sensitive data, input validation, and exposed operations
+  - [ ] Enforce server-side authentication, authorization, and tenant isolation only where those capabilities exist
   - [ ] Implement the selected framework's server-side route protection and session invalidation when auth/protected routes are in scope.
-  - [ ] Implement Developer Payment Safeguard banner for Owner
-  - [ ] Implement standalone interactive Universal 404 Arcade Game page (`app/not-found.tsx`)
-  - [ ] Verification Gate: Penetration tests pass; unauthorized actions blocked with flash toasts
+  - [ ] Add specialized controls only when required by the product's threat model and supported architecture
+  - [ ] Verification Gate: Record risk-relevant findings and evidence; no test or checklist guarantees zero vulnerabilities
 
-- [ ] **Phase 6: Universal Verification, Chaos Testing & Code Review Gate**
-  - [ ] Execute the 7-Tier Universal Verification Lifecycle (`rules/TESTING_AND_VERIFICATION.md`)
-  - [ ] Tier 1: Run configured project-native build and typecheck commands when applicable.
-  - [ ] Tier 2 (Chaos Monkey): Fuzz forms and endpoints with `null`, `undefined`, extreme strings, and multi-clicks
-  - [ ] Tier 3: Verify zero dirty state mutations in database
-  - [ ] Tier 4: Verify state/data access follows the project's established architecture.
-  - [ ] Tier 5: Verify zero leaked backend technical jargon on UI
-  - [ ] Tier 6: Verify relevant visual/motion behavior and responsive viewports.
-  - [ ] Tier 7: Perform Principal Code Review using 8-point inspection checklist
+- [ ] **Phase 6: Risk-Matched Verification and Review**
+  - [ ] Select relevant verification tiers from `rules/TESTING_AND_VERIFICATION.md`; mark others NOT APPLICABLE with a reason.
+  - [ ] Verify configured project-native build/typecheck commands when relevant to the change.
+  - [ ] For relevant input or API changes, check validation, failure behavior, duplicate requests, and access control.
+  - [ ] Verify state/data access follows the project's established architecture.
+  - [ ] For UI changes, review user-facing errors, keyboard/accessibility behavior, motion, and supported viewports.
+  - [ ] Review the diff for security, scope, regressions, and maintainability.
   - [ ] Execute configured, relevant tests/build/typecheck/lint/browser checks and complete the acceptance evidence ledger.
-  - [ ] Verification Gate: Fresh terminal output evidence recorded; final build signed off
+  - [ ] Verification Gate: Record evidence, NOT RUN checks, and unverified surfaces without claiming unrun checks passed
 ```
 
 

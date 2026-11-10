@@ -571,21 +571,21 @@ export class H3RideEngine {
 
 ---
 
-## 🔍 5. Sub-10ms Full-Text Search Acceleration & CQRS
+## 🔍 5. High-Scale Full-Text Search Acceleration & CQRS (Optional)
+
+This is an optional scale-up pattern, not the default search architecture. Use it only after profiling shows that the existing database search cannot meet a measured product target and the operational cost is justified. The example below uses MongoDB, Redis, and Meilisearch; other stacks should use their native capabilities or suitable equivalents. Latency depends on workload and deployment and is never guaranteed by this diagram.
 
 ### 5.1 The Command Query Responsibility Segregation (CQRS) Architecture
-Directly running `$regex` or `LIKE '%query%'` on primary database collections slows down write transactions and causes high CPU usage.
-- **Write Path (Command)**: MongoDB Primary (Normalized models, ACID transactions, Change Streams).
-- **Read Path (Query)**: Dedicated Inverted-Index Search Cluster (Meilisearch / Elasticsearch) + Redis Prefix Cache.
-- **Synchronization**: MongoDB Change Streams publish document inserts/updates/deletes to Meilisearch in `< 50ms`.
+On large collections, unindexed wildcard scans can consume database resources and interfere with other queries. First inspect the actual query plan and database-native search options. If a separate index is justified:
+- **Write Path (example)**: The product's primary database remains the source of truth.
+- **Read Path (optional)**: A dedicated inverted-index service may handle search; a cache is optional and requires a measured benefit.
+- **Synchronization**: Use the database's supported change feed or an outbox/worker design. Define and monitor acceptable index lag; do not promise a fixed synchronization time.
 
 ```
-[ User Search Input ] ──► [ Redis Prefix Cache ] ──► HIT (<1ms): Return Cached Results
-                                │
-                                └──► MISS ──► [ Meilisearch / Inverted Index ] (<8ms)
+[ User Search Input ] ──► [ Optional Cache ] ──► [ Database-Native or Inverted-Index Search ]
                                                         ▲
-                                                        │ (CDC / Change Stream Sync)
-                                              [ MongoDB Primary Database ]
+                                                        │ (Change Feed / Outbox Sync when needed)
+                                              [ Primary Data Store ]
 ```
 
 ### 5.2 Production Search Acceleration Engine (`lib/search/searchEngine.ts`)
@@ -595,21 +595,34 @@ Directly running `$regex` or `LIKE '%query%'` on primary database collections sl
 import Redis from "ioredis";
 import { MeiliSearch } from "meilisearch";
 
-const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379");
+function requiredEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) throw new Error(`Missing required environment variable: ${name}`);
+  return value;
+}
+
+const redis = new Redis(requiredEnv("REDIS_URL"));
 const meili = new MeiliSearch({
-  host: process.env.MEILISEARCH_HOST || "http://localhost:7700",
-  apiKey: process.env.MEILISEARCH_API_KEY || "masterKey",
+  host: requiredEnv("MEILISEARCH_HOST"),
+  apiKey: requiredEnv("MEILISEARCH_API_KEY"),
 });
 
 export class SearchAccelerationEngine {
   private static CACHE_TTL = 300; // 5 minutes cache
 
+  // This minimal example is for public/global products. Restricted or tenant data
+  // requires a server-verified access scope in the search request and cache key;
+  // never fetch global hits and post-filter them in the browser.
   static async searchProducts(query: string, page: number = 1, limit: number = 20): Promise<{ results: any[]; tookMs: number }> {
+    if (typeof query !== "string" || query.length > 200) throw new Error("Invalid search query");
+    if (!Number.isSafeInteger(page) || page < 1 || page > 10000) throw new Error("Invalid page");
+    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) throw new Error("Invalid page size");
+
     const startTime = Date.now();
     const normalizedQuery = query.toLowerCase().trim();
     const cacheKey = `search:prod:${normalizedQuery}:p${page}:l${limit}`;
 
-    // 1. Layer 1: Check Redis Prefix Cache (<1ms)
+    // 1. Check the optional cache; measure it in the target deployment.
     const cached = await redis.get(cacheKey);
     if (cached) {
       return {
@@ -618,7 +631,7 @@ export class SearchAccelerationEngine {
       };
     }
 
-    // 2. Layer 2: Fast Inverted-Index Search (<8ms)
+    // 2. Layer 2: Inverted-index search. Measure this service in the target deployment.
     const index = meili.index("products");
     const searchResponse = await index.search(normalizedQuery, {
       offset: (page - 1) * limit,

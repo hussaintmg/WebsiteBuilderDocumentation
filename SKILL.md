@@ -27,6 +27,7 @@ This contract has precedence over older examples, score gates, and stack-specifi
 3. Inspect broadly to understand impact, but change only the requested outcome and necessary connected work.
 4. Preserve existing architecture, naming, conventions, working behavior and useful documentation unless a documented reason and migration plan justify a change.
 5. Ask a concise clarification only when a decision materially changes architecture, security, cost, user-visible behavior or irreversible data operations. Otherwise choose the least disruptive evidence-based default and state it.
+6. Assess security on every task by identifying relevant trust boundaries, untrusted inputs, sensitive data and exposed operations. Apply the controls the product needs; authentication, RBAC and extra security infrastructure are conditional. Never treat client-side hiding as authorization or claim that a checklist proves zero vulnerabilities.
 
 ### C. Plan and implement in safe phases
 1. Establish a baseline: current git status/diff, existing tests, build state and known failures. Never overwrite user changes.
@@ -131,7 +132,7 @@ Choose your workflow based on the current workspace state:
 │ WORKFLOW B: RETROFIT ENGINE      │     │ WORKFLOW A: GREENFIELD BUILD │
 │ 1. Run audit-engine.js baseline  │     │ 1. Rule Zero: Discovery Qs   │
 │ 2. Read RETROFIT_ENGINE.md       │     │ 2. Generate /.project/PLAN   │
-│ 3. Upgrade UI, Motion, Security  │     │ 3. Scaffold Root /app & DB   │
+│ 3. Implement requested changes   │     │ 3. Choose foundations & scope │
 │ 4. Implement scoped changes and verify each acceptance criterion with evidence       │     │ 4. Phased Sprints Execution  │
 └──────────────────────────────────┘     └──────────────────────────────┘
 ```
@@ -194,9 +195,10 @@ Before designing or implementing any subsystem, the agent **MUST read the canoni
 
 | Domain | Capability | Canonical Framework Specification |
 | :--- | :--- | :--- |
+| **Engineering Excellence** | End-to-end workflow and skills map for security, UX, architecture, clean code, performance, planning, and review | [`modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md`](./modules/ENGINEERING_EXCELLENCE_PLAYBOOK.md) |
 | **Retrofit** | Existing Website Modernization & evidence-based acceptance criteria Audit Protocol | [`modules/EXISTING_PROJECT_RETROFIT_ENGINE.md`](./modules/EXISTING_PROJECT_RETROFIT_ENGINE.md) |
 | **Interactive UI** | Optimistic Rapid-Click Batching (Pagination, Steppers, Slides, Likes) | [`modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md`](./modules/OPTIMISTIC_RAPID_CLICK_BATCHING_ENGINE.md) |
-| **Performance** | Low-Bandwidth 2G/3G & 5-Pillar Speed (BlurHash LQIP, RSC, SWR) | [`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`](./modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md) |
+| **Performance** | Optional low-bandwidth techniques, selected and measured for the target workload | [`modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md`](./modules/LOW_BANDWIDTH_AND_EXTREME_PERFORMANCE_ENGINE.md) |
 | **Storage** | Multi-Storage Polymorphic & Vercel Free Bypass (Presigned, 2MB GridFS) | [`modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md`](./modules/MULTI_STORAGE_POLYMORPHIC_MEDIA_ENGINE.md) |
 | **Fintech** | Idempotency, Mutex & Timeout Reconciliation (Inquire-Before-Charge) | [`modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md`](./modules/PAYMENT_IDEMPOTENCY_AND_RECONCILIATION_ENGINE.md) |
 | **Scaling** | BullMQ 30s Heartbeat Lease & Two-Tier L1/L2 Redis Cache | [`modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md`](./modules/BACKEND_SCALING_AND_RESILIENCE_ARCHITECTURE.md) |
@@ -204,6 +206,7 @@ Before designing or implementing any subsystem, the agent **MUST read the canoni
 | **Orders** | Dual-View Master Table & 1-by-1 Slide Review Carousel | [`modules/ORDER_SLIDE_WORKFLOW.md`](./modules/ORDER_SLIDE_WORKFLOW.md) |
 | **Data Tables** | Marquee Box Drag Select, Tri-State Sorting & Smart Pagination | [`modules/DATA_TABLE_AND_CARDS_SYSTEM.md`](./modules/DATA_TABLE_AND_CARDS_SYSTEM.md) |
 | **CMS** | Monaco/WYSIWYG, Dynamic PDF Canvas, Email Builder & Visual Studio | [`modules/CMS_ENGINE.md`](./modules/CMS_ENGINE.md) |
+| **Search & SEO** | Public SEO vs internal search; conditional autocomplete and Boolean query grammar | [`modules/SEARCH_AND_SEO_SYSTEM.md`](./modules/SEARCH_AND_SEO_SYSTEM.md) |
 | **Auth** | Biometric AI Face Models (128-d Vector Embeddings) & Multi-Account | [`modules/AUTH_AND_FACELOCK.md`](./modules/AUTH_AND_FACELOCK.md) |
 | **Settings** | Dual-Tier (Normal & System) Settings Hub & Live Ping Tests | [`modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md`](./modules/SETTINGS_AND_FEATURE_FLAGS_SYSTEM.md) |
 | **Route Proxy** | Edge Middleware, Interception Toasts & Session Cache Invalidation | [`modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md`](./modules/ROUTE_PROXY_AND_PROTECTION_SYSTEM.md) |
@@ -229,7 +232,7 @@ Before designing or implementing any subsystem, the agent **MUST read the canoni
 
 1. **Preserve the existing project**: trace imports, consumers, models and routes before changing shared code. Keep unrelated working behavior intact.
 2. **Architecture is evidence-driven**: root `/app`, MongoDB, Tailwind, React Context, middleware, Framer Motion and named packages are used only when the project actually uses them or the user requests them.
-3. **Security is server-enforced**: enforce authorization, tenant isolation, validation and secrets handling at trusted server boundaries. Client-side hiding is not authorization.
+3. **Security review is universal; controls are contextual**: assess relevant trust boundaries, input/output handling, secrets, data exposure and abuse risks on every project. Enforce authorization and tenant isolation at trusted boundaries when those concepts exist. Do not add auth or infrastructure without need, and never promise zero vulnerabilities.
 4. **Data consistency matters**: use transactions, idempotency, concurrency controls and migration/rollback strategies when the domain requires them.
 5. **Design patterns are optional references**: dark mode, glass surfaces, floating labels, mobile navigation patterns, Genie deletion and task-specific button animations are selected according to the existing product design and user request. Do not add every catalogue item to every project.
 6. **Motion must match the task**: use [Animation QA](./quality/ANIMATION_QA.md) for meaningful motion changes. Include full choreography, interruption, failure, reduced-motion and final data-state behavior.

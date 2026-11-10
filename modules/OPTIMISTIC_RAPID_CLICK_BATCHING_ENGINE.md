@@ -1,6 +1,8 @@
 # Module Specification: Optimistic Rapid-Click Batching & Debounced Network Settlement Engine
 
-> **PURPOSE**: Eliminates the "Double-Click Network Storm" and "Frozen Disabled Button" dilemma across all high-frequency interactive controls (pagination skipping, cart quantity steppers, carousel slide traversal, like/reaction bursts, zoom steppers, and tri-state sorting). Combines 0ms instantaneous optimistic visual feedback with a 300ms settling quiet window and `AbortController` cancellation so only the final destination state hits the network.
+> **APPLICABILITY**: This is an optional interaction pattern for suitable high-frequency controls such as pagination, preview navigation, or a replaceable quantity selection. Local feedback may be rendered promptly, followed by a configurable settling window; the 300ms examples are starting points to measure, not universal timings. `AbortController` cancels client-side waiting but does not guarantee that server work stopped.
+>
+> Do not apply request coalescing to payments, deletion, publishing, or other durable/non-idempotent actions unless the server protocol explicitly preserves each intended operation (for example, with idempotency keys and clear reconciliation). For optimistic changes, define rollback, stale response, conflict, and failure behavior. This module does not promise that only one request reaches the server.
 
 ---
 
@@ -29,10 +31,12 @@ In modern web applications, users frequently click interactive controls rapidly:
 ```
 
 ### The Solution: The Optimistic Rapid-Click Settler
-1. **0ms Immediate Local Feedback**: On every click, the local visual counter (e.g. `1 ➔ 2 ➔ 3 ➔ 4`) updates instantly without waiting for network responses.
-2. **300ms Settling Window (Quiet Period)**: A timer resets on every rapid tap. While the user is actively clicking, zero network requests are dispatched.
-3. **Single Settled Network Dispatch**: Once 300ms elapses without further clicks, a **single network request** fires for the final destination (Page 4 or Qty 5).
-4. **`AbortController` Active Cancellation**: If a previous network request is still in-flight when a new click burst begins, it is immediately aborted to prevent out-of-order race conditions.
+1. **Prompt local feedback**: When behavior is safely replaceable, reflect the user's selection without waiting for a round trip; mark pending state truthfully.
+2. **Configurable settling window**: A timer can coalesce rapid navigation/selection changes. Choose the duration from interaction testing and workload.
+3. **Settled request**: Dispatch the current target after the quiet period when the product semantics permit coalescing; preserve prior durable operations when they matter.
+4. **Best-effort client cancellation**: Abort or ignore obsolete client requests and also protect against stale responses. Do not assume aborting a request rolls back server-side work.
+
+The request counts and timings in the sequence diagram and recipes below describe illustrative scenarios. A previous request may already have reached the server before cancellation. Do not use these examples for durable writes unless the endpoint's idempotency and reconciliation contract preserves all intended changes.
 
 ---
 
@@ -326,7 +330,7 @@ export function DataTablePagination({ currentPage, totalPages, onPageChange }: P
 
 ### 4.2 Recipe 2: Cart & Order Item Quantity Stepper (`CartQuantityStepper.tsx`)
 
-Clicking `+` 5 times in 500ms shows quantity `1 ➔ 2 ➔ 3 ➔ 4 ➔ 5` instantaneously. Only a single `PATCH /api/cart` request is sent with `{ quantity: 5 }`.
+In this illustrative cart interaction, clicking `+` updates the selected quantity promptly and sends the current desired quantity after a configurable quiet period. Actual request count depends on timing and in-flight requests; the server remains responsible for validating stock, price, authorization, and safe update semantics.
 
 ```tsx
 // components/cart/CartQuantityStepper.tsx
@@ -548,11 +552,11 @@ export function SortableColumnHeader({ columnKey, label, initialDirection = "NON
 
 ---
 
-## 🛡️ 5. Verification & Anti-Pattern Checklist
+## 🛡️ 5. Optional Verification Prompts
 
-- [x] **Zero Frozen Disabled States**: Buttons remain fully clickable during rapid multi-click sequences; visual state updates in 0ms.
-- [x] **Zero Network Storms**: 4 rapid clicks fire strictly 1 network request, eliminating 75% of wasteful backend queries.
-- [x] **Zero Out-of-Order Race Conditions**: Previous requests are cancelled via `AbortController` before the settled request fires.
-- [x] **Automatic Error Rollback**: If the settled server request fails, the hook automatically rolls back to the last confirmed server value.
-- [x] **Universal Portability**: Identical hook powers Pagination, Cart Quantity, Slides, Zoom, Sorts, and Like Bursts.
+- [ ] **Interaction Fit**: Does coalescing preserve the meaning of the user's inputs and actions?
+- [ ] **Concurrency**: Can stale responses, server work after client abort, and concurrent updates be reconciled safely?
+- [ ] **Failure Recovery**: Does the UI restore or explain the last confirmed state after failure?
+- [ ] **Data Integrity**: Are durable actions protected by server-side idempotency and explicit reconciliation where needed?
+- [ ] **Scope**: Is the pattern used only for workflows whose semantics support it?
 
